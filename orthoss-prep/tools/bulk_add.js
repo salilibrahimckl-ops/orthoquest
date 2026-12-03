@@ -22,7 +22,9 @@ const pool = bank.concat(mine.items);
 const seen = new Set(pool.map(q => norm(q.q)));
 const W = pool.map(q => words(q.q + ' ' + q.o.join(' ')));
 
+const { isStats } = require('./stats_filter.js');
 function problem(x) {
+  if (isStats(x)) return 'biostatistics question - not wanted';
   if (!x || typeof x.q !== 'string' || x.q.trim().length < 15) return 'question text missing or too short';
   if (!TOPICS.includes(x.topic)) return 'unknown topic ' + x.topic;
   if (!Array.isArray(x.o) || x.o.length !== 4 || x.o.some(o => typeof o !== 'string' || !o.trim())) return 'needs exactly 4 non-empty options';

@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=39;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=40;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -1519,7 +1519,8 @@ function mixOpts(l){for(const q of l){if(!q||q._sh||!Array.isArray(q.o)||q.o.len
   if(q.o.some(o=>NOMIX.test(String(o)))||q.o.every(o=>/^\s*[<>≤≥~]?\s*\d/.test(String(o))))continue;
   const key=q.o[q.a],o=q.o.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
   const k=o.indexOf(key);if(k<0)continue;q.o=o;q.a=k}}
-const allQ=()=>{const l=BANK.concat(S.custom);mixOpts(l);return l};
+let _dk=-1,_ds=new Set();
+const allQ=()=>{const d=S.del||[];if(d.length!==_dk){_dk=d.length;_ds=new Set(d)}const l=(_ds.size?BANK.filter(q=>!_ds.has(q.id)):BANK).concat(S.custom);mixOpts(l);return l};
 const topicList=()=>{const t=TOPICS.slice();S.custom.forEach(q=>{if(!t.includes(q.topic))t.push(q.topic)});return t;};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;};
 const L="ABCD";
@@ -2671,7 +2672,7 @@ const SUBT={"Trauma":["pelvis and acetabulum","hip and femoral fractures","tibia
  "Hand & Upper Limb":["flexor and extensor tendons","nerve compression and injury","brachial plexus","carpal instability and scaphoid","hand infections","congenital hand","Dupuytren and rheumatoid hand"],
  "Foot & Ankle":["hallux valgus and forefoot","flatfoot and cavus foot","Achilles and tendons","diabetic foot and Charcot","ankle arthritis and instability","talus and calcaneus"],
  "Oncology":["bone-forming tumours","cartilage tumours","giant cell and cystic lesions","small round cell tumours","soft-tissue sarcoma","metastatic bone disease","biopsy and staging"],
- "Basic Sciences":["bone biology","cartilage and synovium","biomechanics and biomaterials","nerve and muscle","statistics and evidence","imaging physics","pharmacology and perioperative care"],
+ "Basic Sciences":["bone biology","cartilage and synovium","biomechanics and biomaterials","nerve and muscle","imaging physics","pharmacology and perioperative care"],
  "Infection & Metabolic":["osteomyelitis and septic arthritis","tuberculosis","rickets and osteomalacia","osteoporosis drugs","crystal arthropathy","Paget and metabolic bone","osteonecrosis"]};
 let AUTO={day:"",made:0,proof:0,pidx:0,flags:[],on:false,cloud:null,target:100,ptarget:100,status:"",running:false,fails:0,log:[]};
 try{Object.assign(AUTO,JSON.parse(localStorage.getItem(AUTO_K)||"{}"));AUTO.running=false;AUTO.status=""}catch(e){}

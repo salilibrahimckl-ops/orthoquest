@@ -21,7 +21,9 @@ const mF = path.join(DIR, 'my-questions.json'), mine = readJ(mF, { items: [], de
 const pF = path.join(DIR, 'proof-flags.json'), pf = readJ(pF, { flags: [] });
 const bank = readJ(path.join(DIR, 'questions.json'), { raw: [] }).raw;
 const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const { isStats } = require('./stats_filter.js');
 function checkQ(x, where) {
+  if (isStats(Object.assign({ topic: x.topic }, x))) errs.push(where + ': biostatistics/research-methods question - Salil does not want these (not asked in ortho SS exams); reject or replace with a clinical question');
   if (!x || typeof x.q !== 'string' || x.q.trim().length < 15) return errs.push(where + ': question text missing or too short');
   if (!Array.isArray(x.o) || x.o.length !== 4 || x.o.some(o => typeof o !== 'string' || !o.trim())) return errs.push(where + ': needs exactly 4 non-empty options');
   if (new Set(x.o.map(norm)).size !== 4) errs.push(where + ': options are not all different');

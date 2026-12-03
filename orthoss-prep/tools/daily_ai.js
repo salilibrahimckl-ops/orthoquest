@@ -22,7 +22,7 @@ const SUBT = {"Trauma":["pelvis and acetabulum","hip and femoral fractures","tib
  "Hand & Upper Limb":["flexor and extensor tendons","nerve compression and injury","brachial plexus","carpal instability and scaphoid","hand infections","congenital hand","Dupuytren and rheumatoid hand"],
  "Foot & Ankle":["hallux valgus and forefoot","flatfoot and cavus foot","Achilles and tendons","diabetic foot and Charcot","ankle arthritis and instability","talus and calcaneus"],
  "Oncology":["bone-forming tumours","cartilage tumours","giant cell and cystic lesions","small round cell tumours","soft-tissue sarcoma","metastatic bone disease","biopsy and staging"],
- "Basic Sciences":["bone biology","cartilage and synovium","biomechanics and biomaterials","nerve and muscle","statistics and evidence","imaging physics","pharmacology and perioperative care"],
+ "Basic Sciences":["bone biology","cartilage and synovium","biomechanics and biomaterials","nerve and muscle","imaging physics","pharmacology and perioperative care"],
  "Infection & Metabolic":["osteomyelitis and septic arthritis","tuberculosis","rickets and osteomalacia","osteoporosis drugs","crystal arthropathy","Paget and metabolic bone disease","osteonecrosis"]};
 const STD = {"INI-SS":"INI-SS (AIIMS-run MCh entrance: MCh Joint Replacement, MCh Sports Medicine, MCh Hand Surgery). Difficult single-best-answer questions; many clinical vignettes; recent advances, named signs, classifications, implant and surgical-technique details; options that are all plausible.",
  "NEET-SS":"NEET-SS (MCh/DrNB Orthopaedics entrance). Clinically oriented single-best-answer questions across all orthopaedics; management decisions, investigations of choice, classifications, complications, eponyms.",
@@ -65,6 +65,7 @@ async function geminiModel() {
   }
   gModel = gCands[0]; console.log('Trying Gemini model: ' + gModel); return gModel;
 }
+const { isStats } = require('./stats_filter.js');
 // the key gives itself away when it is clearly the longest option
 function lenCue(x) { if (!x || !Array.isArray(x.o) || x.o.length !== 4) return false; const L = x.o.map(o => String(o).length), k = L[+x.a]; const r = Math.max(...L.filter((_, i) => i !== +x.a)); return k >= r * 1.3 && k - r >= 8 }
 async function gemini(prompt, temp, hops) {
@@ -246,6 +247,7 @@ ${notes}
 ${ex.map((q, i) => fmt(q, i + 1, true)).join('\n\n')}
 - Do not repeat these existing questions: ${avoid.join(' | ')}
 - Mix clinical vignettes (about 40%), one-line recall ("Most common…", "Investigation of choice…", "…is classified as"), "All of the following EXCEPT" and statement questions.
+- No biostatistics or research-methodology questions (sensitivity/specificity maths, p-values, study designs, bias, levels of evidence); write clinical orthopaedics.
 - Exactly 4 options, one clearly correct; distractors from the same category; no "all/none of the above"; vary the correct letter.
 - Options must be parallel: same type, similar length (within about 20%) and equal specificity; the correct answer must NOT stand out as the longest, most detailed, most qualified or only 'precise' option, and distractors must be real, plausible exam alternatives at the same level of detail.
 - "e" explains in 1-3 sentences why the answer is right.
@@ -278,9 +280,9 @@ Reply with only a JSON array: [{"q":"...","o":["A","B","C","D"],"a":0,"e":"..."}
             const ok2 = c2 && !c2.bad && +c2.a >= 0 && +c2.a < 4 && p2[k].map[+c2.a] === x.a;
             if (!ok1) return;                                   // the editor's own model disagrees on a blind re-answer: drop
             const sg = qSig(x.q, x.o); if (sigs.some(t => sameQ(sg, t))) return; sigs.push(sg); kept++;
-            const pub = edG && b1G && x.supported && ok2 && !lenCue(x) && String(x.e || '').length >= 20 && !x.o.some(o => /^(all|none) of the above$/i.test(o)); if (pub) auto++;
+            const pub = edG && b1G && x.supported && ok2 && !lenCue(x) && !isStats(x) && String(x.e || '').length >= 20 && !x.o.some(o => /^(all|none) of the above$/i.test(o)); if (pub) auto++;
             newItems.push({ id: 'ai' + today.replace(/-/g, '') + '_' + String(newItems.length + 1).padStart(3, '0'), topic, kind: 'AI-daily', q: x.q, o: x.o, a: x.a, e: x.e, src: 'Exam-style', exam, year: '', fresh: true, proofed: true,
-              editor: x.how, auto: pub, check: pub ? 'editor + 2 blind answers agree' : !(edG && b1G) ? 'Gemini unavailable for this batch' : lenCue(x) ? 'answer is the longest option (gives it away)' : (!x.supported ? 'fact not confirmed in notes' : 'second model disagreed'), note: x.why });
+              editor: x.how, auto: pub, check: pub ? 'editor + 2 blind answers agree' : !(edG && b1G) ? 'Gemini unavailable for this batch' : lenCue(x) ? 'answer is the longest option (gives it away)' : isStats(x) ? 'biostatistics question (not wanted)' : (!x.supported ? 'fact not confirmed in notes' : 'second model disagreed'), note: x.why });
           });
         }
         published += auto;
