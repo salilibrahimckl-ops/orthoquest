@@ -1,1 +1,1 @@
-{"v": 38, "name": "4.7", "date": "2026-11-26", "news": "Fixes lost progress: the app storage was overflowing with downloaded questions, so answers and plan progress were not being saved. Questions now live in a separate, larger store"}
+{"v": 39, "name": "4.8", "date": "2026-12-03", "news": "Answer options now appear in a random order, so the correct answer is no longer usually the same letter"}

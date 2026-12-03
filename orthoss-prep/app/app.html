@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=38;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=39;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -1512,7 +1512,14 @@ async function bootCustom(){const legacy=Array.isArray(S.custom)&&S.custom.lengt
   CUSTOM_OK=ok}
 function save(){persist();if(typeof syncCheck==="function")syncCheck()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const allQ=()=>BANK.concat(S.custom);
+/* options are shown in a random order (fixed for the app session) so the answer letter gives nothing away;
+   lists that refer to each other ("both of the above") or numeric ladders keep their written order */
+const NOMIX=/\b(above|below|both|neither|all of these|none of these|[A-D] and [A-D]|[A-D] or [A-D])\b/i;
+function mixOpts(l){for(const q of l){if(!q||q._sh||!Array.isArray(q.o)||q.o.length<3)continue;q._sh=1;
+  if(q.o.some(o=>NOMIX.test(String(o)))||q.o.every(o=>/^\s*[<>≤≥~]?\s*\d/.test(String(o))))continue;
+  const key=q.o[q.a],o=q.o.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  const k=o.indexOf(key);if(k<0)continue;q.o=o;q.a=k}}
+const allQ=()=>{const l=BANK.concat(S.custom);mixOpts(l);return l};
 const topicList=()=>{const t=TOPICS.slice();S.custom.forEach(q=>{if(!t.includes(q.topic))t.push(q.topic)});return t;};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;};
 const L="ABCD";
@@ -2653,7 +2660,7 @@ Statement: ${qa.cloze}`,{type:"object",properties:{q:{type:"string"}},required:[
   return out}
 /* ---- Overrides: corrections applied to questions on every device ---- */
 function applyOvr(){const o=S.ovr||{};if(!Object.keys(o).length)return;const byId=new Map(allQ().map(q=>[q.id,q]));
-  for(const [id,v] of Object.entries(o)){const q=byId.get(id);if(!q||!v)continue;if(typeof v.q==="string"&&v.q)q.q=v.q;if(Array.isArray(v.o)&&v.o.length===4&&v.o.every(x=>typeof x==="string"&&x))q.o=v.o.slice();if(v.aText){const k=q.o.indexOf(v.aText);if(k>=0)q.a=k}if(v.e)q.e=v.e;q.fixed=true}}
+  for(const [id,v] of Object.entries(o)){const q=byId.get(id);if(!q||!v)continue;if(typeof v.q==="string"&&v.q)q.q=v.q;if(Array.isArray(v.o)&&v.o.length===4&&v.o.every(x=>typeof x==="string"&&x)){q.o=v.o.slice();q._sh=0}if(v.aText){const k=q.o.indexOf(v.aText);if(k>=0)q.a=k}if(v.e)q.e=v.e;q.fixed=true}}
 /* ---- AI proofreader and daily question writer (developer phone, free online AI) ---- */
 const AUTO_K="orthoss_auto";
 const SUBT={"Trauma":["pelvis and acetabulum","hip and femoral fractures","tibial plateau and pilon","ankle fractures","proximal humerus and shoulder girdle","elbow and forearm","distal radius and carpus","polytrauma, open fractures and compartment syndrome","fracture healing and fixation principles"],
