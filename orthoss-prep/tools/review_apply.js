@@ -28,6 +28,7 @@ function checkQ(x, where) {
   if (x.o.some(o => /^(all|none) of the above$/i.test(o.trim()))) errs.push(where + ': no all/none of the above');
   if (!(Number.isInteger(+x.a) && +x.a >= 0 && +x.a < 4)) errs.push(where + ': a must be 0-3');
   if (typeof x.e !== 'string' || x.e.trim().length < 20) errs.push(where + ': explanation missing or too short');
+  { const L = x.o.map(o => o.length), k = L[+x.a], r = Math.max(...L.filter((_, i) => i !== +x.a)); if (k >= r * 1.3 && k - r >= 8) errs.push(where + ': the correct option is clearly the longest (' + k + ' vs ' + r + ' chars) - rewrite the options so they are similar in length and specificity'); }
   if (x.topic && !TOPICS.includes(x.topic)) errs.push(where + ': unknown topic ' + x.topic);
 }
 const byDraft = new Map(drafts.pending.map(q => [q.id, q]));

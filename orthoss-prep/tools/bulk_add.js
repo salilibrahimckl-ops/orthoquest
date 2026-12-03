@@ -30,6 +30,7 @@ function problem(x) {
   if (x.o.some(o => /(all|none|both) of the above/i.test(o))) return 'no all/none/both of the above';
   if (!(Number.isInteger(+x.a) && +x.a >= 0 && +x.a < 4)) return 'a must be 0-3';
   if (typeof x.e !== 'string' || x.e.trim().length < 20) return 'explanation missing or too short';
+  { const L = x.o.map(o => o.length), k = L[+x.a], r = Math.max(...L.filter((_, i) => i !== +x.a)); if (k >= r * 1.3 && k - r >= 8) return 'correct option is clearly the longest - balance the options'; }
   if (seen.has(norm(x.q))) return 'exact duplicate of an existing question';
   const w = words(x.q + ' ' + x.o.join(' '));
   let best = 0, bi = -1; W.forEach((v, i) => { const s = jac(w, v); if (s > best) { best = s; bi = i } });

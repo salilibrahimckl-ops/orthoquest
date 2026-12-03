@@ -65,6 +65,8 @@ async function geminiModel() {
   }
   gModel = gCands[0]; console.log('Trying Gemini model: ' + gModel); return gModel;
 }
+// the key gives itself away when it is clearly the longest option
+function lenCue(x) { if (!x || !Array.isArray(x.o) || x.o.length !== 4) return false; const L = x.o.map(o => String(o).length), k = L[+x.a]; const r = Math.max(...L.filter((_, i) => i !== +x.a)); return k >= r * 1.3 && k - r >= 8 }
 async function gemini(prompt, temp, hops) {
   hops = hops || 0;
   const model = await geminiModel();
@@ -157,7 +159,7 @@ ${notes}
 For each question:
 1. Decide the single correct answer yourself first, from your own knowledge and the notes.
 2. Check every fact in the stem, options and explanation: classifications and their types, numbers and thresholds, eponyms, structures at risk, "most common" claims, trial results, guideline statements.
-3. Check it is a fair single-best-answer question: exactly one defensible answer, distractors from the same category and clearly wrong to an expert, no "all/none of the above", no clues in wording.
+3. Check it is a fair single-best-answer question: exactly one defensible answer, distractors from the same category and clearly wrong to an expert, no "all/none of the above", no clues in wording. Options must be parallel: same type, similar length (within about 20%) and equal specificity; the correct answer must NOT stand out as the longest, most detailed, most qualified or only 'precise' option, and distractors must be real, plausible exam alternatives at the same level of detail; if the key is the longest or most specific option, rewrite the options ("fix") so they are balanced.
 4. Verdict:
    - "keep" only if fully correct and exam-worthy as written;
    - "fix" if it can become a correct, exam-worthy question on the same idea: return the corrected q, o (4 options), a and e;
@@ -245,6 +247,7 @@ ${ex.map((q, i) => fmt(q, i + 1, true)).join('\n\n')}
 - Do not repeat these existing questions: ${avoid.join(' | ')}
 - Mix clinical vignettes (about 40%), one-line recall ("Most common…", "Investigation of choice…", "…is classified as"), "All of the following EXCEPT" and statement questions.
 - Exactly 4 options, one clearly correct; distractors from the same category; no "all/none of the above"; vary the correct letter.
+- Options must be parallel: same type, similar length (within about 20%) and equal specificity; the correct answer must NOT stand out as the longest, most detailed, most qualified or only 'precise' option, and distractors must be real, plausible exam alternatives at the same level of detail.
 - "e" explains in 1-3 sentences why the answer is right.
 Reply with only a JSON array: [{"q":"...","o":["A","B","C","D"],"a":0,"e":"..."}]`, 'low', 0.8))
         .filter(x => x && typeof x.q === 'string' && Array.isArray(x.o) && x.o.length === 4 && +x.a >= 0 && +x.a < 4)
@@ -275,9 +278,9 @@ Reply with only a JSON array: [{"q":"...","o":["A","B","C","D"],"a":0,"e":"..."}
             const ok2 = c2 && !c2.bad && +c2.a >= 0 && +c2.a < 4 && p2[k].map[+c2.a] === x.a;
             if (!ok1) return;                                   // the editor's own model disagrees on a blind re-answer: drop
             const sg = qSig(x.q, x.o); if (sigs.some(t => sameQ(sg, t))) return; sigs.push(sg); kept++;
-            const pub = edG && b1G && x.supported && ok2 && String(x.e || '').length >= 20 && !x.o.some(o => /^(all|none) of the above$/i.test(o)); if (pub) auto++;
+            const pub = edG && b1G && x.supported && ok2 && !lenCue(x) && String(x.e || '').length >= 20 && !x.o.some(o => /^(all|none) of the above$/i.test(o)); if (pub) auto++;
             newItems.push({ id: 'ai' + today.replace(/-/g, '') + '_' + String(newItems.length + 1).padStart(3, '0'), topic, kind: 'AI-daily', q: x.q, o: x.o, a: x.a, e: x.e, src: 'Exam-style', exam, year: '', fresh: true, proofed: true,
-              editor: x.how, auto: pub, check: pub ? 'editor + 2 blind answers agree' : !(edG && b1G) ? 'Gemini unavailable for this batch' : (!x.supported ? 'fact not confirmed in notes' : 'second model disagreed'), note: x.why });
+              editor: x.how, auto: pub, check: pub ? 'editor + 2 blind answers agree' : !(edG && b1G) ? 'Gemini unavailable for this batch' : lenCue(x) ? 'answer is the longest option (gives it away)' : (!x.supported ? 'fact not confirmed in notes' : 'second model disagreed'), note: x.why });
           });
         }
         published += auto;
