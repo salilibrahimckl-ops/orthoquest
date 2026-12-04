@@ -247,6 +247,7 @@ ${notes}
 ${ex.map((q, i) => fmt(q, i + 1, true)).join('\n\n')}
 - Do not repeat these existing questions: ${avoid.join(' | ')}
 - Mix clinical vignettes (about 40%), one-line recall ("Most common…", "Investigation of choice…", "…is classified as"), "All of the following EXCEPT" and statement questions.
+- Write like real NEET-SS / INI-SS / FET papers: short stems (1-2 lines, brief vignette when needed), short options (1-6 words: diagnosis, structure, grade, sign, eponym, investigation/treatment of choice, implant, number), and only high-yield, commonly examined facts.
 - No biostatistics or research-methodology questions (sensitivity/specificity maths, p-values, study designs, bias, levels of evidence); write clinical orthopaedics.
 - Exactly 4 options, one clearly correct; distractors from the same category; no "all/none of the above"; vary the correct letter.
 - Options must be parallel: same type, similar length (within about 20%) and equal specificity; the correct answer must NOT stand out as the longest, most detailed, most qualified or only 'precise' option, and distractors must be real, plausible exam alternatives at the same level of detail.
