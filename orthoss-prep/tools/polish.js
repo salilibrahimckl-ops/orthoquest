@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..'), RV = path.join(DIR, 'review');
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { return d } };
 const mF = path.join(DIR, 'my-questions.json'), sF = path.join(DIR, 'polish-state.json');
-const mine = readJ(mF, { items: [], deleted: [], overrides: {} }); mine.overrides = mine.overrides || {};
+const mine = readJ(mF, { items: [], deleted: [], overrides: {} }); mine.overrides = mine.overrides || {}; mine.deleted = mine.deleted || [];
 const st = readJ(sF, { done: {}, log: [] });
 const TOPICS = ["Trauma","Spine","Arthroplasty","Sports & Arthroscopy","Paediatric Ortho","Hand & Upper Limb","Foot & Ankle","Oncology","Basic Sciences","Infection & Metabolic"];
 const bank = readJ(path.join(DIR, 'questions.json'), { raw: [] }).raw;
@@ -20,17 +20,28 @@ function all() {
   return out.concat(mine.items.filter(q => !del.has(q.id)));
 }
 const cue = q => { if (!Array.isArray(q.o) || q.o.length !== 4) return 0; const L = q.o.map(o => String(o).length), k = L[q.a], r = Math.max(...L.filter((_, i) => i !== q.a)); return (k >= r * 1.3 && k - r >= 8) ? k / r : 0 };
+// how far a question is from real NEET-SS / INI-SS / FET style (higher = polish sooner)
+const broken = q => !Array.isArray(q.o) || q.o.length !== 4 || (q.o.map(o => String(o).trim().toUpperCase()).join('') === 'ABCD' && !/\b(grade|type|class|stage|group|zone|pattern)\b/i.test(q.q));
+const score = q => { if (broken(q)) return 100; let s = cue(q) ? 10 : 0; const avg = q.o.reduce((t, o) => t + String(o).length, 0) / 4;
+  if (String(q.q).length > 230) s += 3; if (avg > 45) s += 3; if (avg > 70) s += 2; if (!/^b\d/.test(q.id)) s += 1; return s };
 const cmd = process.argv[2] || 'status';
 const pool = all();
 if (cmd === 'status') {
   const bad = pool.filter(q => cue(q) && !st.done[q.id]);
-  console.log(`questions ${pool.length}; options give the answer away: ${pool.filter(q => cue(q)).length}; polished so far ${Object.keys(st.done).length}; still to polish ${bad.length}`);
+  console.log(`questions ${pool.length}; options give the answer away: ${pool.filter(q => cue(q)).length}; polished so far ${Object.keys(st.done).length} (dropped ${Object.values(st.done).filter(v => v === 'drop').length}); give-away still to polish ${bad.length}; not yet polished ${pool.filter(q => !st.done[q.id]).length}`);
 } else if (cmd === 'prep') {
   const N = +process.argv[3] || 60;
-  const todo = pool.filter(q => cue(q) && !st.done[q.id]).sort((x, y) => cue(y) - cue(x)).slice(0, N);
+  const todo = pool.filter(q => !st.done[q.id]).map(q => [score(q) + Math.random(), q]).sort((x, y) => y[0] - x[0]).slice(0, N).map(x => x[1]);
   fs.mkdirSync(RV, { recursive: true });
-  const md = [`# Polish ${todo.length} questions (${pool.filter(q => cue(q) && !st.done[q.id]).length} still to polish)`, '',
-    'For each: keep the SAME tested fact and the same correct answer, but rewrite the options (and stem if needed) so all four are parallel — same type, similar length (within ~20%), equal specificity — and the distractors are real, plausible exam alternatives. Fix any factual error you notice. Write ../review/polish.json: [{"id","q","o":[4 options],"a":index,"e":"1-3 sentence explanation"}]. Order of options does not matter (apply shuffles the key to a random letter).', ''];
+  const md = [`# Polish ${todo.length} questions (${pool.filter(q => !st.done[q.id]).length} not yet polished)`, '',
+    'Goal: every question should read like a real NEET-SS / INI-SS / FET orthopaedics question and test something likely to be asked. Real papers use:',
+    '- short stems (usually 1-2 lines; a brief clinical vignette when needed), no padding, no "which of the following statements is true regarding..." essays;',
+    '- short options (typically 1-6 words): a diagnosis, structure, classification grade, sign, eponym, investigation/treatment of choice, implant or number;',
+    '- high-yield content: most common / investigation of choice / treatment of choice / named signs, tests, classifications, approaches and danger structures, imaging signs described in words, landmark guidelines;',
+    '- four parallel options of the same type, similar length and equal specificity, with plausible distractors examiners actually use.',
+    'For each question write ONE entry in ../review/polish.json:',
+    '- rewrite: {"id","q","o":[4 options],"a":index,"e":"1-3 sentence explanation"} - keep the same core fact and correct answer, rewritten to the style above; fix any factual error you notice. Option order does not matter (apply shuffles the key to a random letter).',
+    '- drop: {"id","drop":true,"reason":"..."} - only when the question is very unlikely to be asked (obscure trivia, research minutiae, non-orthopaedic, statistics) or is broken and cannot be rescued (e.g. options "A/B/C/D").', ''];
   todo.forEach(q => md.push(`## ${q.id} (${q.topic})`, q.q, ...q.o.map((o, i) => `${'ABCD'[i]}${i === q.a ? '*' : ' '} ${o}`), `E: ${q.e || ''}`, ''));
   fs.writeFileSync(path.join(RV, 'polish.md'), md.join('\n'));
   console.log(`wrote review/polish.md with ${todo.length} questions`);
@@ -40,6 +51,7 @@ if (cmd === 'status') {
   const byId = new Map(pool.map(q => [q.id, q])), errs = [];
   list.forEach((x, i) => { const w = `#${i + 1} ${x && x.id}`;
     if (!x || !byId.has(x.id)) return errs.push(w + ': unknown id');
+    if (x.drop) { if (typeof x.reason !== 'string' || x.reason.length < 3) errs.push(w + ': drop needs a reason'); return }
     if (typeof x.q !== 'string' || x.q.trim().length < 15) errs.push(w + ': question text missing');
     if (!Array.isArray(x.o) || x.o.length !== 4 || x.o.some(o => typeof o !== 'string' || !o.trim())) return errs.push(w + ': needs 4 options');
     if (new Set(x.o.map(o => o.trim().toLowerCase())).size !== 4) errs.push(w + ': options not all different');
@@ -50,7 +62,9 @@ if (cmd === 'status') {
   });
   if (errs.length) { console.log('NOT APPLIED:\n' + errs.join('\n')); process.exit(1) }
   const t = Date.now(); let n = 0; const spread = [0, 0, 0, 0];
+  let dropped = 0;
   for (const x of list) {
+    if (x.drop) { mine.items = mine.items.filter(q => q.id !== x.id); if (!mine.deleted.includes(x.id)) mine.deleted.push(x.id); delete mine.overrides[x.id]; st.done[x.id] = 'drop'; dropped++; continue }
     const o = x.o.map(s => s.trim()), key = o[+x.a], rest = o.filter((_, i) => i !== +x.a);
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]] }
     const pos = Math.floor(Math.random() * 4); rest.splice(pos, 0, key); spread[pos]++;
@@ -58,11 +72,11 @@ if (cmd === 'status') {
     const it = mine.items.find(q => q.id === x.id); if (it) { it.q = v.q; it.o = v.o; it.a = pos; it.e = v.e }
     mine.overrides[x.id] = v; st.done[x.id] = t; n++;
   }
-  st.log.push({ at: new Date().toISOString(), n });
+  st.log.push({ at: new Date().toISOString(), n, dropped });
   mine.updated = new Date().toISOString();
   fs.writeFileSync(mF, JSON.stringify(mine)); fs.writeFileSync(sF, JSON.stringify(st));
   fs.mkdirSync(RV, { recursive: true });
-  const left = all().filter(q => cue(q) && !st.done[q.id]).length;
-  fs.writeFileSync(path.join(RV, 'last-message.txt'), `Ortho preSSaleel polish: ${n} questions rewritten to exam standard (balanced options; keys A-D ${spread.join('/')}); ${left} still to polish`);
-  console.log(`applied ${n}; ${left} still to polish`);
+  const left = all().filter(q => !st.done[q.id]).length;
+  fs.writeFileSync(path.join(RV, 'last-message.txt'), `Ortho preSSaleel polish: ${n} questions rewritten to real-exam style, ${dropped} low-yield/broken dropped (keys A-D ${spread.join('/')}); ${left} not yet polished`);
+  console.log(`applied ${n}, dropped ${dropped}; ${left} not yet polished`);
 }
