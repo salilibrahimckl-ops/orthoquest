@@ -310,7 +310,7 @@ Reply with only a JSON array: [{"q":"...","o":["A","B","C","D"],"a":0,"e":"..."}
       }
       }
       console.log(`  ${topic} / ${sub} (${exam}): kept ${kept} of ${gen.length}` + (strong ? `, ${auto} approved for the app` : ''));
-    } catch (e) { console.log('  batch failed:', e.message); if (/unavailable/.test(e.message) && ++genFails >= 3) break }
+    } catch (e) { console.log('  batch failed:', e.message); if (/unavailable/.test(e.message) && ++genFails >= 3) { if (!timeLeft(Math.min(150, Math.ceil(N_PROOF / 4)) + 20)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); genFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
   }
 
   // 2. Proofreading (whole bank in rotation, plus any added questions not yet proofread)
@@ -339,7 +339,7 @@ Reply with only a JSON array, one object per item: [{"i":1,"ok":true,"correct":n
           } });
       }
       done += b.length;
-    } catch (e) { console.log('  proof batch failed:', e.message); if (/unavailable/.test(e.message) && ++proofFails >= 3) break }
+    } catch (e) { console.log('  proof batch failed:', e.message); pi -= 8; if (/unavailable/.test(e.message) && ++proofFails >= 3) { if (!timeLeft(20)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); proofFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
   }
   const proofedIds = queue.slice(0, pi).map(q => q.id);
   const rotated = Math.max(0, Math.min(pi, queue.length) - fresh.length);
