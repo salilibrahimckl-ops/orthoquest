@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=40;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=41;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">INI-SS · NEET-SS · FET <span class="small muted" style="font-weight:400">v4.7</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">INI-SS · NEET-SS · FET <span class="small muted" style="font-weight:400">v4.10</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -1487,29 +1487,35 @@ const KEY="orthoss_prep_v1";
 const blank=()=>({att:{},sessions:[],bm:[],custom:[],del:[],ovr:{},showDemo:false,daily:{},srs:{},notes:{},flag:{},ok:{},goal:20,examDate:""});
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
-/* Storage (v4.7): progress lives in localStorage WITHOUT the shared/added questions (S.custom). S.custom (thousands of questions, several MB)
-   lives in IndexedDB, because inside S it made every save exceed the WebView's localStorage quota and progress was silently lost. */
+/* v4.10: S.custom and S.ovr (several MB each) live in IndexedDB, not localStorage (quota) */
 const CDB_N="orthoss_data";let CDB_P=null;
 function cdb(){if(!CDB_P)CDB_P=new Promise((res,rej)=>{const o=indexedDB.open(CDB_N,1);o.onupgradeneeded=()=>o.result.createObjectStore("kv");o.onsuccess=()=>res(o.result);o.onerror=()=>{CDB_P=null;rej(o.error)}});return CDB_P}
 async function cdbGet(k){const db=await cdb();return new Promise((res,rej)=>{const r=db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function cdbPut(k,v){const db=await cdb();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-let CUSTOM_OK=false,CUSTOM_SIG=null,cTimer=null,SAVE_ERR=false;
+let CUSTOM_OK=false,CUSTOM_SIG=null,cTimer=null,SAVE_ERR=false,OVR_OK=false,OVR_SIG=null,oTimer=null;
+const oSig=()=>{let n=0,m=0;for(const k in S.ovr||{}){const v=S.ovr[k];n++;m+=(v&&v.t||0)%1e6+(v&&v.seen?1:0)+(v&&v.ok?2:0)}return n+"|"+m};
+function ovrSave(){if(!OVR_OK||oSig()===OVR_SIG)return;clearTimeout(oTimer);oTimer=setTimeout(()=>{const g=oSig();cdbPut("ovr",S.ovr||{}).then(()=>{OVR_SIG=g}).catch(()=>{})},300)}
 const cSig=()=>{const c=S.custom||[];return c.length+"|"+(c[0]&&c[0].id)+"|"+(c.length?c[c.length-1].id:"")+"|"+(S.del||[]).length};
 function customSave(){if(!CUSTOM_OK||cSig()===CUSTOM_SIG)return;clearTimeout(cTimer);cTimer=setTimeout(()=>{const g=cSig();cdbPut("custom",S.custom).then(()=>{CUSTOM_SIG=g}).catch(()=>{})},300)}
 function saveErrShow(){let b=document.getElementById("saveErr");
   if(!SAVE_ERR){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="saveErr";b.className="msg err";b.style.cssText="position:sticky;top:0;z-index:20;margin:0 0 10px";
     b.textContent="Your progress couldn't be saved: the app's storage on this phone is full. Don't close the app; tell Claude.";const w=document.querySelector(".wrap");if(w)w.prepend(b)}}
-function persist(){const o=Object.assign({},S);delete o.custom;const txt=JSON.stringify(o);
+function persist(){const o=Object.assign({},S);delete o.custom;if(OVR_OK)delete o.ovr;const txt=JSON.stringify(o);
   try{localStorage.setItem(KEY,txt);SAVE_ERR=false}catch(e){
-    /* free re-downloadable caches (notes text, old bank copy if the built-in one is newer) and try again */
+    /* free the notes text cache and retry */
     try{Object.keys(localStorage).filter(k=>k.indexOf("orthoss_nt_")===0&&k!=="orthoss_nt_index").forEach(k=>localStorage.removeItem(k));localStorage.setItem(KEY,txt);SAVE_ERR=false}catch(e2){SAVE_ERR=true}}
-  customSave();try{saveErrShow()}catch(e){}}
+  customSave();ovrSave();try{saveErrShow()}catch(e){}}
 async function bootCustom(){const legacy=Array.isArray(S.custom)&&S.custom.length?S.custom:null;let got,ok=false;
   try{got=await Promise.race([cdbGet("custom"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);ok=true}catch(e){}
   if(ok&&Array.isArray(got)){if(legacy){const have=new Set(got.map(q=>q.id));legacy.forEach(q=>{if(q&&!have.has(q.id))got.push(q)})}S.custom=got;CUSTOM_SIG=legacy?null:cSig()}
   else S.custom=legacy||[];
-  CUSTOM_OK=ok}
+  CUSTOM_OK=ok;
+  let go,ook=false;const lo=S.ovr&&typeof S.ovr==="object"?S.ovr:{};
+  try{go=await Promise.race([cdbGet("ovr"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);ook=true}catch(e){}
+  if(ook){const m=go&&typeof go==="object"?go:{};let add=0;for(const k in lo){if(!m[k]||(lo[k]&&lo[k].t||0)>(m[k].t||0)){m[k]=lo[k];add++}}S.ovr=m;OVR_SIG=add?null:oSig()}
+  else S.ovr=lo;
+  OVR_OK=ook}
 function save(){persist();if(typeof syncCheck==="function")syncCheck()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* options are shown in a random order (fixed for the app session) so the answer letter gives nothing away;
@@ -1536,7 +1542,6 @@ function makeDemo(){
 }
 const data=()=>S.showDemo?(DEMO||(DEMO=makeDemo())):S;
 
-/* ---------- Analytics ---------- */
 function stats(){
   const d=data(),qs=allQ();let att=0,cor=0;const by={};
   topicList().forEach(t=>by[t]={t,total:0,att:0,cor:0});
@@ -1803,12 +1808,10 @@ async function openPdf(list,title){
       const doc=await lib.getDocument({data:b.slice(0),cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;if(!PV)return;
       PV.docs.push({p:list[k],doc});if(first){first=false;document.getElementById("pvBody").innerHTML=""}await pdfLayout(PV.docs[PV.docs.length-1])}
   }catch(e){const bd=document.getElementById("pvBody");if(bd)bd.innerHTML=`<div class="pv-msg">Couldn't open the notes${navigator.onLine===false?" (you're offline and they haven't been downloaded yet)":""}. Try again with internet, or use the link below to open them in your PDF app.</div>`}}
-/* pdf.js loads once (main script only; the worker runs in its own thread) */
 let PDFLIB_P=null;
 function pdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
   if(!PDFLIB_P)PDFLIB_P=loadScript(PDFJS+"pdf.min.js").then(()=>{const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";return lib}).catch(e=>{PDFLIB_P=null;throw e});
   return PDFLIB_P}
-/* pages are laid out as sized placeholders and only drawn when they scroll near the screen */
 async function pdfLayout(d){const bd=document.getElementById("pvBody");if(!bd||!PV)return;const tok=PV.tok||0;
   const W=Math.min(bd.clientWidth||360,900)-8;
   if(PV.docs.length>1||PV.list.length>1){const h=document.createElement("div");h.className="pv-sec";h.textContent=d.p.title;bd.appendChild(h)}
@@ -1841,7 +1844,6 @@ function bindTools(q,re){const n=document.getElementById("qnote");if(n)n.oninput
   const f=document.getElementById("qflag");if(f)f.onclick=()=>{if(S.flag[q.id])delete S.flag[q.id];else S.flag[q.id]=1;save();re()};
   const o=document.getElementById("qok");if(o)o.onclick=()=>{S.ok[q.id]=1;save();re()};}
 
-/* ---------- Views ---------- */
 let tab="home";
 const ICONS={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -1934,7 +1936,6 @@ function vHome(){
   const dr=document.getElementById("drill");if(dr)dr.onclick=()=>{cfg.topics=focus.map(t=>t.t);cfg.filter="all";tab="practice";startPractice();};
 }
 
-/* ---------- Practice ---------- */
 const cfg={topics:[],filter:"all",src:"all",count:10};
 let P=null;
 function pool(topics,filter,src){
@@ -2014,7 +2015,6 @@ function vPDone(){
   document.getElementById("tohome").onclick=()=>{P=null;tab="home";render()};
 }
 
-/* ---------- Mock test ---------- */
 /* Exam patterns (checked Oct 2026 from published exam-pattern summaries; confirm against your exam's information bulletin). */
 const EXAMS={
  neet:{name:"NEET-SS",by:"NBEMS",pos:4,neg:1,locked:true,secs:[["Section 1",50,50],["Section 2",50,50],["Section 3",50,50]],
@@ -2203,7 +2203,6 @@ function revItem(q,picked){
 }
 function bindBm(rerender){V().querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{toggleBm(b.dataset.bm);rerender()})}
 
-/* ---------- Review ---------- */
 let rmode="wrong",rq="",FC=null;
 function vReview(){
   const modes=[["wrong","Got wrong"],["bm","Bookmarked"],["fc","Flashcards"],["search","Search"]];
@@ -2231,7 +2230,6 @@ function vReview(){
   const sq=document.getElementById("rsq");if(sq)sq.oninput=()=>{rq=sq.value;vReview();const n=document.getElementById("rsq");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   bindBm(vReview);
 }
-/* ---------- Question bank ---------- */
 const HEAD="topic,source,exam,year,question,optionA,optionB,optionC,optionD,answer,explanation";
 const SAMPLE=HEAD+'\nSpine,Recall PYQ,NEET-SS,2025,"Your recalled question text here","Option A","Option B","Option C","Option D",B,"Why B is correct and the others are not"';
 let bankMsg=null,resetAsk=false;
@@ -2294,7 +2292,6 @@ function parseQText(txt){
     it.bad=!it.q?"no question text":it.o.length!==4?"found "+it.o.length+" of 4 options":"";it.on=!it.bad&&it.a>=0});
   return items;
 }
-/* ---- Repeated-question check ---- */
 const normT=t=>String(t||"").toLowerCase().replace(/<[^>]+>/g," ").replace(/[^a-z0-9]+/g," ").trim();
 const STOPW=new Set("the of a an is in to and for which following all except are with by on at as or most not be from what true false".split(" "));
 function qSig(q,o){const t=normT(q);return {t,w:new Set(t.split(" ").filter(x=>x.length>1&&!STOPW.has(x))),o:new Set((o||[]).map(normT).filter(Boolean))}}
@@ -2346,7 +2343,6 @@ async function pdfText(file){
   pdfStatus("");return out;
 }
 const isWV=/; wv\)/.test(navigator.userAgent);
-/* ---- AI question generator ---- */
 let CLAUDE_AI=null;const IN_CLAUDE=!!(window.claude&&window.claude.use);
 if(IN_CLAUDE){try{window.claude.use("sample").then(x=>{CLAUDE_AI=x;if(tab==="bank"&&!GEN.busy){const c=document.getElementById("genCard");if(c){c.outerHTML=genHTML();bindGen(()=>vBank())}}}).catch(()=>{})}catch(e){}}
 const AI_KEY="orthoss_ai_key",GEN_CH=30000;
@@ -2355,7 +2351,6 @@ const CW_K="orthoss_claude_wait";let CPF={ids:[],prompt:"",reply:"",copied:false
 try{const w=JSON.parse(localStorage.getItem(CW_K)||"{}");if(w.g){GEN.engine="claudeapp";GEN.cprompt=w.g.p;GEN.creply=w.g.r;GEN.copied=w.g.c}if(w.f)CPF=Object.assign(CPF,w.f)}catch(e){}
 function aiKey(){try{return localStorage.getItem(AI_KEY)||""}catch(e){return ""}}
 function genParts(){return Math.max(1,Math.ceil(GEN.text.length/GEN_CH))}
-/* engines: claude (inside Claude), free (Pollinations, no key), device (on-phone model), key (Anthropic API key) */
 const WLL="https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/";
 const MODELS=[{id:"q15",url:"https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",size:1117320736,label:"Qwen 2.5 (1.5B)",name:"Standard (1.1 GB, faster)",CH:32*1024*1024},
  {id:"q3",url:"https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",size:2104932768,label:"Qwen 2.5 (3B)",name:"Better (2.0 GB, slower, needs more memory)",CH:32*1024*1024}];
@@ -2562,7 +2557,6 @@ function numDistractors(m){/* m = {cmp, a, b, unit} */
   return [...out]}
 function extractQA(fact,all){
   const F=fact.replace(/\s+/g," ").trim();
-  /* 1. classification types / grades */
   let m=F.match(/\b(Type|Grade|Stage|Zone|Class)\s+([IVX]{1,4}|\d{1,2}|[A-E])\b/);
   if(m&&F.indexOf(m[0])<25){const kind=m[1],val=m[2];
     const fam=new Set();(all.match(new RegExp("\\b"+kind+"s?\\s+([IVX]{1,4}|\\d{1,2}|[A-E])\\b","gi"))||[]).forEach(x=>fam.add(x.split(/\s+/).pop().toUpperCase()));
@@ -2571,11 +2565,9 @@ function extractQA(fact,all){
     if(ds.length===3){const rest=F.slice(F.indexOf(m[0])+m[0].length).replace(/^\s*(is|has|involves|shows|describes|are)\s+/i,"").replace(/[.;]\s*$/,"");
       const cls=((all.match(/\b([A-Z][a-z]+(?:[- ][A-Z][a-z]+)?)\s+classification/)||[])[1]||"").replace(/^(The|A|An|This)\s+/,"");
       return {ans:kind+" "+val,ds,cloze:F.replace(m[0],"_____"),stem:`${cls?`In the ${cls} classification, w`:"W"}hich ${kind.toLowerCase()} ${/^(is|has|involves)/i.test(F.slice(F.indexOf(m[0])+m[0].length).trim())?F.slice(F.indexOf(m[0])+m[0].length).trim().split(" ")[0].toLowerCase():"is"} ${rest}?`}}}
-  /* 2. numbers with units */
   m=F.match(/\b(over|more than|less than|under|above|below|at least|up to|within|about|usually|approximately)?\s*(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(mm|cm|degrees|°|%|days|weeks|months|years|hours)\b/i);
   if(m){const unit=m[4]==="°"?"degrees":m[4];const ansT=(m[3]?`${m[2]}-${m[3]}`:m[2])+" "+unit;const ds=shuf(numDistractors({a:+m[2],b:m[3]?+m[3]:null,unit})).slice(0,3);
     if(ds.length===3)return {ans:ansT,ds,cloze:F.replace(m[0].trim(),(m[1]?m[1]+" ":"")+"_____"),stem:null}}
-  /* 3. a known ortho term from the word lists */
   const nf=" "+normT(F)+" ";
   const CUE={imaging:/investigation|imaging|diagnos|of choice|gold standard|confirm/i,electro:/conduction|electro/i,approach_ll:/approach|exposure/i,approach_hip:/approach|exposure/i,approach_ul:/approach|exposure/i,tx:/treat|manage|of choice/i,implant:/fix|implant|device/i};
   const hits=LEXALL.filter(L1=>nf.includes(" "+L1.n+" ")).map(L1=>({L1,sc:(CUE[L1.c]&&CUE[L1.c].test(F)?100:0)+L1.n.length})).sort((x,y)=>y.sc-x.sc).map(h=>h.L1);
@@ -2584,7 +2576,6 @@ function extractQA(fact,all){
     const re=new RegExp(L1.t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");const hit=F.match(re);if(!hit)continue;
     const ds=shuf(pool.slice()).slice(0,3).map(t=>/^[A-Z]/.test(hit[0])?cap(t):t);
     return {ans:hit[0],ds,cloze:F.replace(hit[0],"_____"),stem:null}}
-  /* 4. common exam sentence shapes: the answer comes from the text, the AI suggests wrong options */
   const G=[
     [/^(.{3,70}?) (?:is|are) (?:the )?(?:most common(?:ly)?|commonest|most frequent(?:ly)?|leading|classic)\b/i,1],
     [/^(.{3,70}?) (?:is|are) (?:the )?(?:treatment|investigation|management|procedure|imaging|modality|drug|test|implant|approach) of choice\b/i,1],
@@ -3172,7 +3163,7 @@ async function updRun(){
     if(u.app){const want="window.__APPV="+u.app.v+";";let h=await fetch(GH_BASE+"app/app.html?v="+u.app.v+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"");
       if(h.indexOf(want)<0)h=await fetch(GH_API+"app/app.html?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}}).then(r=>r.ok?r.text():"").catch(()=>"");
       if(h.indexOf(want)<0)h="";
-      if(h.length>100000&&h.indexOf("orthoss-app-ok")>0){try{localStorage.setItem("orthoss_app_html",h);localStorage.setItem("orthoss_app_v",String(u.app.v));localStorage.removeItem("orthoss_app_bad");reload=true;parts.push("new app version "+(u.app.name||u.app.v))}catch(e){parts.push("couldn't save the new app version (phone storage full)")}}}
+      if(h.length>100000&&h.indexOf("orthoss-app-ok")>0){try{try{localStorage.setItem("orthoss_app_html",h)}catch(e){Object.keys(localStorage).filter(k=>k.indexOf("orthoss_nt_")===0&&k!=="orthoss_nt_index").forEach(k=>localStorage.removeItem(k));localStorage.setItem("orthoss_app_html",h)}localStorage.setItem("orthoss_app_v",String(u.app.v));localStorage.removeItem("orthoss_app_bad");reload=true;parts.push("new app version "+(u.app.name||u.app.v))}catch(e){parts.push("couldn't save the new app version (phone storage full)")}}}
     if(u.bank){try{localStorage.setItem("orthoss_remote_bank",JSON.stringify(u.bank));reload=true;const n=u.bank.raw.length-BANK.length;parts.push(n>0?n+" new bank question"+(n===1?"":"s"):"question corrections")}catch(e){}}
     await syncNow(false);const got=S.custom.length-before;if(got>0)parts.push(got+" new shared question"+(got===1?"":"s"));
     if(reload){updShow("Downloaded "+parts.join(", ")+". Restarting…");setTimeout(()=>location.reload(),900);return}
