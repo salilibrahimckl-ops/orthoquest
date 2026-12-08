@@ -220,13 +220,42 @@ async function run() {
   const newItems = [], flags = [];
   console.log(`Bank ${bank.length} + added ${custom.length}. Target ${N_NEW} new, ${N_PROOF} proofread.`);
 
-  // 1. New questions
+  // 2. New questions (after proofreading)
   let batch = 0, genFails = 0, proofFails = 0, published = 0;
   const strong = geminiOn();
   console.log(strong ? 'Mode: Gemini writer + free senior editor + 2 blind checks (auto-publishes approved questions)' : 'Mode: fallback model only (drafts wait for Claude review)');
+  // 1. Proofreading FIRST (whole bank in rotation, plus any added questions not yet proofread) while both AIs still have
+  //    their daily allowance; it may use up to 40% of the run, the rest goes to new questions
+  const autoFlags = [], mineIds = new Set(custom.map(q => q.id));
+  const fresh = custom.filter(q => !q.proofed);
+  const queue = fresh.concat(Array.from({ length: all.length }, (_, k) => all[(state.pidx + k) % all.length]));
+  let done = 0, pi = 0;
+  while (done < N_PROOF && pi < queue.length && timeLeft() && (Date.now() - T0) / 60000 < MAX_MIN * 0.4) {
+    const b = queue.slice(pi, pi + 8); pi += 8;
+    try {
+      const res = arr(await ai(`You are proofreading an orthopaedic superspeciality exam question bank. For each item decide whether the marked answer is correct and whether the question, options or explanation contain a clear factual error, internal contradiction or ambiguity (two defensible answers). Be conservative: flag only clear problems, not style.
+${b.map((q, i) => fmt(q, i + 1, true)).join('\n\n')}
+Reply with only a JSON array, one object per item: [{"i":1,"ok":true,"correct":null,"issue":"","e":""}] where "correct" is the 0-based index of the right option if the marked answer is wrong, otherwise null, "issue" briefly states the problem, and "e" (only when the answer is wrong) is a corrected 1-3 sentence explanation.`, 'low', 0.1)); const proofG = lastProv === 'gemini';
+      const fl = [];
+      for (const r of res) { const q = b[+r.i - 1]; if (!q || r.ok !== false) continue; const c = r.correct == null ? null : +r.correct;
+        fl.push({ q, c, sug: c != null && c >= 0 && c < 4 && c !== q.a ? q.o[c] : null, issue: String(r.issue || '').slice(0, 300), e: String(r.e || '').trim() }) }
+      if (fl.length) {
+        const sec = new Map(arr(await (strong ? ai2 : ai)(answerPrompt(fl.map(f => f.q)), 'low')).map(c => [+c.i, c]));
+        fl.forEach((f, i) => { const c = sec.get(i + 1); const second = c && +c.a >= 0 && +c.a < 4 ? f.q.o[+c.a] : null;
+          const strongMode = strong, strong2 = second != null && second !== f.q.o[f.q.a];
+          if (strong2 || (!f.sug && f.issue)) flags.push({ id: f.q.id, q: f.q.q.slice(0, 200), key: f.q.o[f.q.a], sug: f.sug || (strong2 ? second : null), second, issue: f.issue, strong: strong2, day: today, t: Date.now() });
+          // both models independently pick the same different answer: settle it without waiting for Claude
+          if (strongMode && proofG && f.sug && second === f.sug) {
+            if (/^b\d+$/.test(f.q.id)) autoFlags.push({ id: f.q.id, action: 'confirm', sug: f.sug, issue: f.issue + ' (two free models agree)' });
+            else if (mineIds.has(f.q.id)) autoFlags.push({ id: f.q.id, action: 'fix', q: f.q.q, o: f.q.o, a: f.c, e: f.e.length >= 20 ? f.e : ('Correct answer: ' + f.sug + '. ' + f.issue).slice(0, 400) });
+          } });
+      }
+      done += b.length;
+    } catch (e) { console.log('  proof batch failed:', e.message); pi -= 8; if (/unavailable/.test(e.message) && ++proofFails >= 3) { if (!timeLeft(20)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); proofFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
+  }
   const targets = planTargets();
   console.log('Topics from the NEET-SS timetable: ' + targets.map(t => t.topic + ' / ' + t.sub).join('; '));
-  while ((strong ? published < N_NEW && newItems.length < N_NEW * 2 : newItems.length < N_NEW) && batch < 150 && timeLeft(Math.min(150, Math.ceil(N_PROOF / 4)))) {
+  while ((strong ? published < N_NEW && newItems.length < N_NEW * 2 : newItems.length < N_NEW) && batch < 150 && timeLeft(5)) {
     const tg = targets[batch % targets.length], topic = tg.topic, sub = tg.sub;
     const exam = ['NEET-SS', 'NEET-SS', 'FNB', 'NEET-SS', 'INI-SS'][batch % 5]; batch++;
     const recall = recallFor(bank, custom, topic, sub);
@@ -310,37 +339,9 @@ Reply with only a JSON array: [{"q":"...","o":["A","B","C","D"],"a":0,"e":"..."}
       }
       }
       console.log(`  ${topic} / ${sub} (${exam}): kept ${kept} of ${gen.length}` + (strong ? `, ${auto} approved for the app` : ''));
-    } catch (e) { console.log('  batch failed:', e.message); if (/unavailable/.test(e.message) && ++genFails >= 3) { if (!timeLeft(Math.min(150, Math.ceil(N_PROOF / 4)) + 20)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); genFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
+    } catch (e) { console.log('  batch failed:', e.message); if (/unavailable/.test(e.message) && ++genFails >= 3) { if (!timeLeft(25)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); genFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
   }
 
-  // 2. Proofreading (whole bank in rotation, plus any added questions not yet proofread)
-  const autoFlags = [], mineIds = new Set(custom.map(q => q.id));
-  const fresh = custom.filter(q => !q.proofed);
-  const queue = fresh.concat(Array.from({ length: all.length }, (_, k) => all[(state.pidx + k) % all.length]));
-  let done = 0, pi = 0;
-  while (done < N_PROOF && pi < queue.length && timeLeft()) {
-    const b = queue.slice(pi, pi + 8); pi += 8;
-    try {
-      const res = arr(await ai(`You are proofreading an orthopaedic superspeciality exam question bank. For each item decide whether the marked answer is correct and whether the question, options or explanation contain a clear factual error, internal contradiction or ambiguity (two defensible answers). Be conservative: flag only clear problems, not style.
-${b.map((q, i) => fmt(q, i + 1, true)).join('\n\n')}
-Reply with only a JSON array, one object per item: [{"i":1,"ok":true,"correct":null,"issue":"","e":""}] where "correct" is the 0-based index of the right option if the marked answer is wrong, otherwise null, "issue" briefly states the problem, and "e" (only when the answer is wrong) is a corrected 1-3 sentence explanation.`, 'low', 0.1)); const proofG = lastProv === 'gemini';
-      const fl = [];
-      for (const r of res) { const q = b[+r.i - 1]; if (!q || r.ok !== false) continue; const c = r.correct == null ? null : +r.correct;
-        fl.push({ q, c, sug: c != null && c >= 0 && c < 4 && c !== q.a ? q.o[c] : null, issue: String(r.issue || '').slice(0, 300), e: String(r.e || '').trim() }) }
-      if (fl.length) {
-        const sec = new Map(arr(await (strong ? ai2 : ai)(answerPrompt(fl.map(f => f.q)), 'low')).map(c => [+c.i, c]));
-        fl.forEach((f, i) => { const c = sec.get(i + 1); const second = c && +c.a >= 0 && +c.a < 4 ? f.q.o[+c.a] : null;
-          const strongMode = strong, strong2 = second != null && second !== f.q.o[f.q.a];
-          if (strong2 || (!f.sug && f.issue)) flags.push({ id: f.q.id, q: f.q.q.slice(0, 200), key: f.q.o[f.q.a], sug: f.sug || (strong2 ? second : null), second, issue: f.issue, strong: strong2, day: today, t: Date.now() });
-          // both models independently pick the same different answer: settle it without waiting for Claude
-          if (strongMode && proofG && f.sug && second === f.sug) {
-            if (/^b\d+$/.test(f.q.id)) autoFlags.push({ id: f.q.id, action: 'confirm', sug: f.sug, issue: f.issue + ' (two free models agree)' });
-            else if (mineIds.has(f.q.id)) autoFlags.push({ id: f.q.id, action: 'fix', q: f.q.q, o: f.q.o, a: f.c, e: f.e.length >= 20 ? f.e : ('Correct answer: ' + f.sug + '. ' + f.issue).slice(0, 400) });
-          } });
-      }
-      done += b.length;
-    } catch (e) { console.log('  proof batch failed:', e.message); pi -= 8; if (/unavailable/.test(e.message) && ++proofFails >= 3) { if (!timeLeft(20)) break; console.log('  Both AIs unavailable; waiting 15 minutes and trying again'); await new Promise(r => setTimeout(r, 15 * 60000)); proofFails = 0; if (GKEY && gBusy.length) gRetryAt = 1 } }
-  }
   const proofedIds = queue.slice(0, pi).map(q => q.id);
   const rotated = Math.max(0, Math.min(pi, queue.length) - fresh.length);
   const st = { pidx: (state.pidx + rotated) % Math.max(1, all.length), last: { day: today, at: new Date().toISOString(), made: newItems.length, published: newItems.filter(q => q.auto).length, autoFlags: autoFlags.length, proofread: done, flagged: flags.length, mode: strong ? 'gemini' : 'fallback', model: strong ? gModel : AI_MODEL, calls: stats, minutes: Math.round((Date.now() - T0) / 60000) } };

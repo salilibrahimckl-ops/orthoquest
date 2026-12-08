@@ -41,7 +41,7 @@ if (cmd === 'status') {
     '- four parallel options of the same type, similar length and equal specificity, with plausible distractors examiners actually use.',
     'For each question write ONE entry in ../review/polish.json:',
     '- rewrite: {"id","q","o":[4 options],"a":index,"e":"1-3 sentence explanation"} - keep the same core fact and correct answer, rewritten to the style above; fix any factual error you notice. Option order does not matter (apply shuffles the key to a random letter).',
-    '- drop: {"id","drop":true,"reason":"..."} - only when the question is very unlikely to be asked (obscure trivia, research minutiae, non-orthopaedic, statistics) or is broken and cannot be rescued (e.g. options "A/B/C/D").', ''];
+    '- drop: {"id","drop":true,"reason":"..."} - RARELY (aim for under 1 in 20): only non-orthopaedic, statistics/research-methods, or broken beyond rescue. If the topic is examinable but the angle is obscure, REWRITE it around the high-yield fact of that topic instead of dropping it.', ''];
   todo.forEach(q => md.push(`## ${q.id} (${q.topic})`, q.q, ...q.o.map((o, i) => `${'ABCD'[i]}${i === q.a ? '*' : ' '} ${o}`), `E: ${q.e || ''}`, ''));
   fs.writeFileSync(path.join(RV, 'polish.md'), md.join('\n'));
   console.log(`wrote review/polish.md with ${todo.length} questions`);
