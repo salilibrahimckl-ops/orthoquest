@@ -58,7 +58,7 @@ for (const d of dec.drafts || []) { const q = byDraft.get(d.id);
   if (d.action === 'reject') { rejected++; status[d.id] = { status: 'rejected', reason: d.reason || '' }; continue }
   const it = item(d.action === 'fix' ? d : q, q.topic, q.exam); mine.items.push(it); d.action === 'fix' ? fixed++ : kept++;
   status[d.id] = { status: d.action === 'fix' ? 'fixed' : 'kept', pub: it.id } }
-for (const x of dec.written || []) { mine.items.push(item(x, x.topic)); written++ }
+for (const x of dec.written || []) { mine.items.push(item(x, x.topic, x.exam === "Kerala PSC" ? "Kerala PSC" : undefined)); written++ }
 let fFixed = 0, fConf = 0, fDisc = 0; const t = Date.now();
 for (const f of dec.flags || []) {
   if (f.action === 'discard') { fDisc++; continue }
