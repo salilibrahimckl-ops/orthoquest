@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=41;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=42;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">INI-SS · NEET-SS · FET <span class="small muted" style="font-weight:400">v4.10</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">INI-SS · NEET-SS · FET · Kerala PSC <span class="small muted" style="font-weight:400">v4.11</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -1565,10 +1565,11 @@ function recordAttempt(id,ok){if(String(id).indexOf("d_")===0)return;try{const q
   const r=S.srs[id];if(!ok)S.srs[id]={ivl:1,due:Date.now()+DAY};
   else if(r){const nx={1:3,3:7,7:21}[r.ivl];if(nx)S.srs[id]={ivl:nx,due:Date.now()+nx*DAY};else delete S.srs[id];}}
 /* ---- Exam countdown. Built-in dates; an updated list is downloaded from GitHub (exam-dates.json) so dates can change without an app update. ---- */
-const EXAMS_BUILTIN={updated:"2026-11-02",exams:[
+const EXAMS_BUILTIN={updated:"2026-12-12",exams:[
   {id:"neetss",name:"NEET-SS 2026 · Orthopaedics Group",date:"2026-12-11",status:"confirmed",note:"Fri 11 Dec 2026, afternoon shift 2:00–4:30 PM · entry 12:00–1:30 PM · NBEMS bulletin"},
   {id:"fet",name:"FET 2027",date:"2027-03-13",status:"expected",note:"Expected around mid-March 2027 · NBEMS · date not announced yet (FET 2026 was on 14 Mar)"},
-  {id:"iniss",name:"INI-SS July 2027 session",date:"2027-05-01",status:"expected",note:"Expected May 2027 · AIIMS · date not announced yet"}]};
+  {id:"iniss",name:"INI-SS July 2027 session",date:"2027-05-01",status:"expected",note:"Expected May 2027 · AIIMS · date not announced yet"},
+  {id:"kpsc",name:"Kerala PSC · Assistant Professor in Orthopaedics",date:"2027-09-15",status:"expected",note:"Tentative · Cat. 194/2026 · online test, 100 Q in 90 min, +1/−⅓ · Kerala PSC usually holds it 6–12 months after the last date (30 Dec 2026); the exact date appears in the PSC monthly exam programme and the admission ticket comes 15 days before"}]};
 function examList(){let d=null;try{d=JSON.parse(localStorage.getItem("orthoss_exam_dates")||"null")}catch(e){}
   if(!d||!Array.isArray(d.exams)||String(d.updated||"")<EXAMS_BUILTIN.updated)d=EXAMS_BUILTIN;return d.exams}
 function daysTo(k){/* whole calendar days from today to date k (YYYY-MM-DD); drops by one at midnight */const a=dkey().split("-").map(Number),b=String(k).split("-").map(Number);return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/DAY)}
@@ -2023,6 +2024,8 @@ const EXAMS={
    note:"80 questions in 90 minutes. You can move freely between all questions until time ends."},
  fet:{name:"FET",by:"NBEMS",pos:4,neg:1,locked:true,secs:[["Part A",40,45],["Part B",60,60]],
    note:"100 questions: Part A has 40 questions in 45 minutes, then Part B has 60 questions in 60 minutes. Part A locks when its time ends."},
+ kpsc:{name:"Kerala PSC",by:"Kerala PSC",pos:1,neg:1/3,locked:false,secs:[["Full paper",100,90]],
+   note:"Assistant Professor in Orthopaedics (Medical Education), Cat. 194/2026: online test, 100 questions in 90 minutes, +1 / −⅓. Kerala PSC model questions come first, then the rest of the bank."},
  fnbt:{name:"Recall topics",by:"",pos:4,neg:1,locked:false,only:"fnb",secs:[],
    note:"Original questions written on the topics tested in FNB 2014–2024 and INI-SS recall papers. +4/−1, about 1 minute per question."},
  custom:{name:"Custom",by:"",pos:1,neg:0,locked:false,secs:[]}
@@ -2045,7 +2048,7 @@ function pattern(key){
 const totQ=p=>p.secs.reduce((a,s)=>a+s[1],0), totMin=p=>p.secs.reduce((a,s)=>a+s[2],0);
 function buildPaper(key){
   const p=pattern(key),total=totQ(p),all=p.only?fnbPool():allQ();
-  let rec=(key==="custom"||p.only)?[]:shuffle(all.filter(q=>isRecallFor(q,key)));
+  let rec=(key==="custom"||p.only)?[]:shuffle(all.filter(q=>isRecallFor(q,key)||(key==="kpsc"&&q.exam==="Kerala PSC")));
   rec=rec.slice(0,Math.min(rec.length,Math.ceil(total*0.6)));            // the exam's own recall PYQs come first, up to 60% of the paper
   const used=new Set(rec.map(q=>q.id));
   const rest=shuffle(all.filter(q=>!used.has(q.id))).sort((a,b)=>(S.att[a.id]?1:0)-(S.att[b.id]?1:0)); // unattempted questions before seen ones
@@ -2074,13 +2077,13 @@ function vMock(){
   if(M&&!M.done)return vMQ();
   if(M&&M.done)return vMRes();
   const key=mcfg.ex,p=pattern(key),total=p.only?fnbPool().length:allQ().length,need=totQ(p);
-  const recAll=(key==="custom"||p.only)?0:allQ().filter(q=>isRecallFor(q,key)).length,recUse=Math.min(recAll,Math.ceil(need*0.6));
+  const recAll=(key==="custom"||p.only)?0:allQ().filter(q=>isRecallFor(q,key)||(key==="kpsc"&&q.exam==="Kerala PSC")).length,recUse=Math.min(recAll,Math.ceil(need*0.6));
   const pick=Object.entries(EXAMS).map(([k,e])=>`<button type="button" data-x="${k}" aria-pressed="${key===k}">${e.name}</button>`).join("");
   const custom=key!=="custom"?"":`
    <div class="stack" style="gap:8px"><div class="label">Questions</div><div class="pick" id="mcount">${[20,40,0].map(c=>`<button type="button" data-c="${c}" aria-pressed="${mcfg.count===c}">${c?Math.min(c,total):"All "+total}</button>`).join("")}</div></div>
    <div class="stack" style="gap:8px"><div class="label">Marking</div><div class="pick" id="mscheme">${Object.entries(SCHEMES).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${mcfg.scheme===k}">${v.n}</button>`).join("")}</div></div>
    <div class="stack" style="gap:8px"><div class="label">Time per question</div><div class="pick" id="mmins">${[[.75,"45 s"],[1,"1 min"],[1.5,"90 s"]].map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${mcfg.mins===k}">${v}</button>`).join("")}</div></div>`;
-  const recLine=(key==="custom"||p.only)?"":recAll?`<div class="msg ok">${recAll} ${p.name} recall PYQ${recAll===1?"":"s"} in your bank. This paper puts ${recUse} of them first, then fills the rest with exam-style questions you haven't attempted.</div>`
+  const recLine=(key==="custom"||p.only)?"":recAll?`<div class="msg ok">${recAll} ${p.name} ${key==="kpsc"?"model question":"recall PYQ"}${recAll===1?"":"s"} in your bank. This paper puts ${recUse} of them first, then fills the rest with exam-style questions you haven't attempted.</div>`
     :`<div class="msg" style="background:var(--warn-soft);color:var(--warn)">No ${p.name} recall PYQs in your bank yet. Add them in Q-bank (Source: Recall PYQ, Exam: ${p.name}) and every ${p.name} mock will include them first, up to 60% of the paper.</div>`;
   V().innerHTML=`<section class="card stack">
    <div><h2>Mock test</h2><p class="muted small" style="margin:4px 0 0">Real exam pattern, real-time countdown, answers only after you submit.</p></div>
@@ -2417,6 +2420,7 @@ function odShow(){const el=document.getElementById("odSt");if(el)el.textContent=
 function odText(){const mb=x=>(x/1048576).toFixed(0);return ODS.done?`Model ready on this phone (${mb(OD.size)} MB).`:ODS.ctl?`Downloading… ${mb(ODS.have)} of ${mb(OD.size)} MB (${Math.floor(ODS.have/OD.size*100)}%). Keep the app open.`:ODS.have?`Partly downloaded: ${mb(ODS.have)} of ${mb(OD.size)} MB.`:`Not downloaded yet (${mb(OD.size)} MB, one time).`}
 const EXAMS_STD={"INI-SS":"INI-SS (AIIMS-run MCh entrance: MCh Joint Replacement, MCh Sports Medicine, MCh Hand Surgery). Difficult single-best-answer questions; many clinical vignettes; recent advances, named signs, classifications, implant and surgical-technique details; options that are all plausible.",
  "NEET-SS":"NEET-SS (MCh/DrNB Orthopaedics entrance). Clinically oriented single-best-answer questions across all orthopaedics; management decisions, investigations of choice, classifications, complications, eponyms.",
+ "Kerala PSC":"Kerala PSC Assistant Professor in Orthopaedics (Medical Education) online test. Short, direct single-best-answer questions across all orthopaedics plus applied anatomy, physical examination signs, eponymous fractures and signs, rehabilitation, orthotics and operative technique details (entry points, approaches, fixation methods).",
  "FNB":"FNB / FET (NBEMS fellowship entrance in arthroplasty, spine, sports, hand, trauma, paediatric orthopaedics). Subspecialty-depth recall and decision questions; classifications, indications, surgical approaches, implant biomechanics, landmark trials."};
 function genEngine(){if(CLAUDE_AI)return "claude";if(IN_CLAUDE)return "none";return GEN.engine||"free"}
 function genHTML(){
@@ -2905,7 +2909,7 @@ Explanation: …">${esc(IMP.text)}</textarea>`
      <input type="file" id="impF" accept="application/pdf,.pdf,.txt,text/plain">${IMP.fname?`<div class="small muted">Loaded: ${esc(IMP.fname)}</div>`:""}`}
    <div class="grid2"><label class="f">Subject<select id="iT"><option value="">Guess from text</option>${topicList().map(t=>`<option${IMP.T===t?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
     <label class="f">Source<select id="iS">${["Exam-style","Recall PYQ"].map(t=>`<option${IMP.S===t?" selected":""}>${t}</option>`).join("")}</select></label>
-    <label class="f">Exam<select id="iE"><option value="">Not specified</option>${["INI-SS","NEET-SS","FET","FNB"].map(t=>`<option${IMP.E===t?" selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="f">Exam<select id="iE"><option value="">Not specified</option>${["INI-SS","NEET-SS","FET","FNB","Kerala PSC"].map(t=>`<option${IMP.E===t?" selected":""}>${t}</option>`).join("")}</select></label>
     <label class="f">Year<input id="iY" inputmode="numeric" placeholder="2025" value="${esc(IMP.Y||"")}"></label></div>
    <div class="row"><button type="button" class="primary" id="impRead">Read questions</button>${it?`<button type="button" class="ghost" id="impClr">Clear</button>`:""}<span class="small muted" id="impBusy">${esc(IMP.busy)}</span></div>`;
   if(!it)return top+`</section>`+genHTML();
@@ -2979,7 +2983,7 @@ function vBank(){
   ${devHTML()}${isDev()?autoHTML():""}${isDev()?`<section class="card stack"><h3>Add one question</h3>
    <div class="grid2"><label class="f">Subject<select id="aT">${topicList().map(t=>`<option>${esc(t)}</option>`).join("")}</select></label>
     <label class="f">Source<select id="aS"><option>Recall PYQ</option><option>Exam-style</option></select></label>
-    <label class="f">Exam<select id="aE"><option>INI-SS</option><option>NEET-SS</option><option>FET</option><option value="">Not specified</option></select></label>
+    <label class="f">Exam<select id="aE"><option>INI-SS</option><option>NEET-SS</option><option>FET</option><option>Kerala PSC</option><option value="">Not specified</option></select></label>
     <label class="f">Year<input id="aY" inputmode="numeric" placeholder="2025"></label></div>
    <label class="f">Question<textarea id="aQ" style="font-family:var(--f-body);font-size:1rem;min-height:80px"></textarea></label>
    <div class="grid2">${[0,1,2,3].map(j=>`<label class="f">Option ${L[j]}<input id="aO${j}"></label>`).join("")}</div>
