@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=43;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=44;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.12</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.13</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -1566,7 +1566,6 @@ function recordAttempt(id,ok){if(String(id).indexOf("d_")===0)return;try{const q
   else if(r){const nx={1:3,3:7,7:21}[r.ivl];if(nx)S.srs[id]={ivl:nx,due:Date.now()+nx*DAY};else delete S.srs[id];}}
 /* ---- Exam countdown. Built-in dates; an updated list is downloaded from GitHub (exam-dates.json) so dates can change without an app update. ---- */
 const EXAMS_BUILTIN={updated:"2026-12-12",exams:[
-  {id:"neetss",name:"NEET-SS 2026 · Orthopaedics Group",date:"2026-12-11",status:"confirmed",note:"Fri 11 Dec 2026, afternoon shift 2:00–4:30 PM · entry 12:00–1:30 PM · NBEMS bulletin"},
   {id:"fet",name:"FET 2027",date:"2027-03-13",status:"expected",note:"Expected around mid-March 2027 · NBEMS · date not announced yet (FET 2026 was on 14 Mar)"},
   {id:"iniss",name:"INI-SS July 2027 session",date:"2027-05-01",status:"expected",note:"Expected May 2027 · AIIMS · date not announced yet"},
   {id:"kpsc",name:"Kerala PSC · Assistant Professor in Orthopaedics",date:"2027-09-15",status:"expected",note:"Tentative · Cat. 194/2026 · online test, 100 Q in 90 min, +1/−⅓ · Kerala PSC usually holds it 6–12 months after the last date (30 Dec 2026); the exact date appears in the PSC monthly exam programme and the admission ticket comes 15 days before"}]};
@@ -1587,42 +1586,37 @@ function examFetch(){if(IN_CLAUDE)return;fetch("https://raw.githubusercontent.co
 /* ---------- NEET-SS study plan: every day until the exam gets topics to read and that topic's MCQs to finish the same day;
    one full study pass, then two revision rounds, then a full mock. Missed days carry over (backlog first). ---------- */
 const PLAN_ORDER=["Trauma","Spine","Arthroplasty","Sports & Arthroscopy","Paediatric Ortho","Hand & Upper Limb","Foot & Ankle","Oncology","Infection & Metabolic","Basic Sciences"];
-const PHASE={study:["Study","First full pass: read, then do every question of the topic"],rev1:["Revision 1","Re-read and redo mistakes, plus a fresh set"],rev2:["Revision 2","Quick re-read, mistakes and due questions"],mock:["Mock test","Full NEET-SS mock: 150 questions, 3 timed sections"],final:["Final review","Mistakes and bookmarks only; rest well"]};
+const PHASE={study:["Notes + MCQs","Read today's notes, then do the MCQs on them"],prac:["MCQ practice","Questions only, on this week's topics so far (no notes today)"],catch:["Catch-up day","Nothing new today: finish any missed notes or MCQs from this week"],rev1:["Revision","Quick re-read of the whole topic's notes, then revision MCQs"],rev2:["Revision 2","Quick re-read, mistakes and due questions"],mock:["FET mock","Full FET mock from PYQs and model questions: 100 questions, Part A 40 in 45 min, Part B 60 in 60 min"],final:["Final review","Mistakes and bookmarks only; rest well"]};
 function neetDate(){const e=examList().find(x=>x.id==="neetss");return e?e.date:"2026-12-11"}
 function dAdd(k,n){const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return dkey(d.getTime())}
+function fetDate(){const e=examList().find(x=>x.id==="fet");return e?e.date:"2027-03-13"}
+/* FET timetable. Weekly rhythm: notes + MCQs on Mon, Tue, Thu, Fri (notes on only 4 days a week); MCQ-only practice on Wed and Sat
+   (questions on 6 days); Sunday is a free catch-up day for anything missed. First pass through every subtopic's notes,
+   then the last 3 weeks: quick topic-wise re-reading, revision MCQs and a full FET mock each Saturday. */
 function planMake(){
-  const exam=neetDate(),start=dkey();const dates=[];for(let k=start;k<exam;k=dAdd(k,1))dates.push(k);
-  const N=dates.length;if(N<1)return null;
-  const cnt={};allQ().forEach(q=>{cnt[q.topic]=(cnt[q.topic]||0)+1});
-  const tops=PLAN_ORDER.filter(t=>cnt[t]).concat(Object.keys(cnt).filter(t=>!PLAN_ORDER.includes(t)&&cnt[t]>=20));
-  const Q=tops.reduce((a,t)=>a+cnt[t],0);
-  const fin=N>=12?2:N>=4?1:0,rest=N-fin;
-  let st=rest>=12?Math.round(rest*0.6):rest,r1=rest>=12?Math.round(rest*0.25):0,r2=rest-st-r1;
-  st=Math.max(st,Math.min(rest,1));
-  // study days per topic, proportional to its number of questions (largest remainder)
-  const SB=tops.reduce((a,t)=>a+(SUBT[t]||[t]).length,0);
-  const raw=tops.map(t=>st*(cnt[t]/Q+(SUBT[t]||[t]).length/SB)/2);let alloc=raw.map(x=>Math.max(1,Math.floor(x)));
-  while(alloc.reduce((a,b)=>a+b,0)>st&&alloc.some(x=>x>1)){const i=alloc.indexOf(Math.max(...alloc));alloc[i]--}
-  while(alloc.reduce((a,b)=>a+b,0)<st){let bi=0,bv=-1;raw.forEach((x,i)=>{const v=x-alloc[i];if(v>bv){bv=v;bi=i}});alloc[bi]++}
-  const days=[];let di=0;
-  const push=(type,topics,read,target)=>{if(di<N)days.push({d:dates[di++],type,topics,read,target,n:0,readDone:false})};
-  if(st>=tops.length||true){
-    // if fewer study days than topics, several topics share a day
-    if(st<tops.length){const per=Math.ceil(tops.length/st);for(let i=0;i<tops.length;i+=per){const g=tops.slice(i,i+per);push("study",g,g.flatMap(t=>(SUBT[t]||[t]).map(x=>t+": "+x)),g.reduce((a,t)=>a+cnt[t],0))}}
-    else tops.forEach((t,i)=>{const k=alloc[i],sub=SUBT[t]||[t];for(let j=0;j<k;j++){const a=Math.floor(j*sub.length/k),b=Math.floor((j+1)*sub.length/k);
-      push("study",[t],sub.slice(a,Math.max(b,a+1)),Math.ceil(cnt[t]/k))}})}
-  const revRound=(type,nd,frac)=>{if(!nd)return;const T=tops.length;
-    if(nd>=T){/* more days than topics: the biggest topics get two days */const units=tops.map(t=>({t,k:1}));
-      for(let x=T;x<nd;x++){const u=units.reduce((a,b)=>cnt[a.t]/a.k>=cnt[b.t]/b.k?a:b);u.k++}
-      units.forEach(u=>{const sub=SUBT[u.t]||[u.t];for(let j=0;j<u.k;j++){const a=Math.floor(j*sub.length/u.k),b=Math.floor((j+1)*sub.length/u.k);
-        push(type,[u.t],u.k>1?sub.slice(a,b).map(x=>u.t+": "+x):[u.t+": all subtopics"],Math.max(10,Math.round(cnt[u.t]*frac/u.k)))}});return}
-    for(let i=0;i<nd;i++){const g=tops.slice(Math.floor(i*T/nd),Math.floor((i+1)*T/nd));
-      push(type,g,g.map(t=>t+": all subtopics"),g.reduce((a,t)=>a+Math.max(10,Math.round(cnt[t]*frac)),0))}};
-  revRound("rev1",r1,0.35);revRound("rev2",r2,0.2);
-  if(fin>=2)push("mock",[],["Take the NEET-SS full mock in the Mock test tab under exam conditions"],150);
-  if(fin>=1)push("final",[],["Go through your wrong answers and bookmarks; sleep early"],40);
-  while(di<N)push("rev2",tops,["Revise weak topics"],40);
-  return {v:1,exam,made:start,days}}
+  const exam=fetDate(),start=dAdd(dkey(),1);const dates=[];for(let k=start;k<exam;k=dAdd(k,1))dates.push(k);
+  if(!dates.length)return null;
+  const wd=k=>new Date(k+"T12:00").getDay(),isNotes=k=>[1,2,4,5].includes(wd(k)),isPrac=k=>[3,6].includes(wd(k));
+  const tops=PLAN_ORDER.filter(t=>SUBT[t]);const revFrom=dates.length>35?dates.length-21:dates.length;
+  const studyNotes=dates.slice(0,revFrom).filter(isNotes).length;
+  const units=[];const SB=tops.reduce((a,t)=>a+SUBT[t].length,0);
+  // notes days per topic, proportional to its number of subtopics (at least 1)
+  let alloc=tops.map(t=>Math.max(1,Math.round(studyNotes*SUBT[t].length/SB)));
+  while(alloc.reduce((a,b)=>a+b,0)>studyNotes&&alloc.some(x=>x>1)){const i=alloc.indexOf(Math.max(...alloc));alloc[i]--}
+  while(alloc.reduce((a,b)=>a+b,0)<studyNotes){const i=alloc.map((x,i)=>SUBT[tops[i]].length/x).reduce((bi,v,i,a)=>v>a[bi]?i:bi,0);alloc[i]++}
+  tops.forEach((t,i)=>{const sub=SUBT[t],k=Math.min(alloc[i],sub.length);for(let j=0;j<alloc[i];j++){const jj=Math.min(j,k-1),a=Math.floor(jj*sub.length/k),b=Math.floor((jj+1)*sub.length/k);
+    units.push(j<k?{t,read:sub.slice(a,Math.max(b,a+1))}:{t,read:[t+": all subtopics"],extra:true})}});
+  const revUnits=tops.map(t=>({t,read:[t+": all subtopics"]}));
+  const days=[];let u=0,ru=0,recent=[];
+  dates.forEach((d,i)=>{const rev=i>=revFrom,last=i===dates.length-1;
+    if(last&&dates.length>3){days.push({d,type:"final",topics:[],read:["Mistakes, bookmarks and the FET PYQ topics; sleep early"],target:40,n:0,readDone:false});return}
+    if(wd(d)===0){days.push({d,type:"catch",topics:[],read:[],target:0,n:0,readDone:false});return}
+    if(isNotes(d)){const x=rev?(revUnits[ru++%revUnits.length]):(units[u++]||revUnits[ru++%revUnits.length]);recent.push(x.t);
+      days.push({d,type:rev?"rev1":"study",topics:[x.t],read:x.read,target:rev?60:50,n:0,readDone:false});return}
+    if(rev&&wd(d)===6){days.push({d,type:"mock",topics:[],read:[],target:100,n:0,readDone:false});recent=[];return}
+    const tp=[...new Set(recent)];recent=[];
+    days.push({d,type:"prac",topics:tp.length?tp:tops,read:[],target:100,n:0,readDone:false})});
+  return {v:2,kind:"fet",exam,made:dkey(),days}}
 function planToday(){if(!S.plan)return null;const k=dkey();return S.plan.days.find(d=>d.d===k)||null}
 function planDone(d){return d.n>=d.target&&(d.readDone||!d.read.length||d.type==="mock")}
 function planMcqDone(d){return d.n>=d.target}
@@ -1647,34 +1641,36 @@ function planQs(d){
 function planLive(d){const L=S.planLive;if(!L||L.d!==d.d||d.n>=d.target)return null;const map={};allQ().forEach(q=>map[q.id]=q);
   const qs=L.ids.map(id=>map[id]).filter(Boolean),ans={};qs.forEach(q=>{if(L.ans[q.id]!=null)ans[q.id]=L.ans[q.id]});
   const i=qs.findIndex(q=>ans[q.id]==null);return i<0?null:{qs,ans,i}}
-function planStart(d){if(d.type==="mock"){tab="mock";render();window.scrollTo(0,0);return}
+function planStart(d){if(d.type==="mock"){tab="mock";mcfg.ex="fet";mcfg.pset="mix";render();window.scrollTo(0,0);return}
   const r=planLive(d);
   if(r){S.showDemo=false;save();P={qs:r.qs,i:r.i,ans:r.ans,prev:Object.keys(r.ans),done:false,plan:d.d,resumed:true};tab="practice";render();window.scrollTo(0,0);return}
   const qs=planQs(d);if(!qs.length)return;S.planLive={d:d.d,ids:qs.map(q=>q.id),ans:{}};S.showDemo=false;save();P={qs,i:0,ans:{},prev:[],done:false,plan:d.d};tab="practice";render();window.scrollTo(0,0)}
-function planDayHTML(d,label){const ph=PHASE[d.type],pct=Math.min(100,Math.round(d.n/d.target*100)),done=planDone(d);
+function planDayHTML(d,label){const ph=PHASE[d.type]||PHASE.study,pct=d.target?Math.min(100,Math.round(d.n/d.target*100)):100,done=planDone(d);
   return `<div class="stack" style="gap:8px;padding:12px;border-radius:14px;background:var(--sunk)">
    <div class="row" style="justify-content:space-between;align-items:center"><div class="label" style="color:var(--accent)">${label} · ${ph[0]}</div>${done?`<span class="chip c-good">Done</span>`:""}</div>
    ${d.topics.length?`<div class="row" style="gap:6px">${d.topics.map(t=>`<span class="chip tchip" style="background:${tc(t)}">${esc(t)}</span>`).join("")}</div>`:""}
    <div class="small muted">${esc(ph[1])}</div>
-   <div class="small"><b>Read:</b> ${d.read.map(r=>{const m=/^(.*): all subtopics$/.exec(r);const tp=m?m[1]:d.topics[0],sb=m?"":r;
-     return tp&&SUBT[tp]?`<button type="button" class="linkbtn small" data-note="${esc(tp)}|${esc(sb)}" style="padding:0;text-align:left">📖 ${esc(r)}</button>`:esc(r)}).join(" · ")}</div>
+   ${d.read.length?"":"<!--"}<div class="small"><b>Read:</b> ${d.read.map(r=>{const m=/^(.*): all subtopics$/.exec(r);const tp=m?m[1]:d.topics[0],sb=m?"":r;
+     return tp&&SUBT[tp]?`<button type="button" class="linkbtn small" data-note="${esc(tp)}|${esc(sb)}" style="padding:0;text-align:left">📖 ${esc(r)}</button>`:esc(r)}).join(" · ")}</div>${d.read.length?"":"-->"}
    ${notesBtnFor(d)}
    ${!done&&planMcqDone(d)&&d.type!=="mock"&&d.read.length?`<div class="small" style="font-weight:600;color:var(--accent)">MCQs finished. Tick the reading box below to complete this day.</div>`:""}
    ${d.type!=="mock"&&d.read.length?`<label class="small" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" data-pread="${d.d}" style="width:auto"${d.readDone?" checked":""}> I've finished today's reading</label>`:""}
-   <div class="small"><b>MCQs:</b> ${Math.min(d.n,d.target)} of ${d.target}${d.type==="mock"?" (mock questions)":""}</div><div class="progress"><i style="width:${pct}%"></i></div>
-   ${d.n<d.target?`<button type="button" class="primary" data-pgo="${d.d}">${d.type==="mock"?"Open the NEET-SS mock":d.n?"Continue MCQs":"Start MCQs"}</button>`:""}</div>`}
+   ${d.target?"":"<!--"}<div class="small"><b>MCQs:</b> ${Math.min(d.n,d.target)} of ${d.target}${d.type==="mock"?" (mock questions)":""}</div><div class="progress"><i style="width:${pct}%"></i></div>${d.target?"":"-->"}
+   ${d.n<d.target?`<button type="button" class="primary" data-pgo="${d.d}">${d.type==="mock"?"Open the FET mock":d.n?"Continue MCQs":"Start MCQs"}</button>`:""}</div>`}
 function planCard(){
   if(IN_CLAUDE&&!S.plan)return "";
+  if(S.plan&&(S.plan.kind!=="fet"||S.plan.exam<dkey())){S.plan=null;save()}  // the NEET-SS plan ended with the exam on 11 Dec 2026
+  if(S.examDate&&S.examDate<dkey()){S.examDate=fetDate();save()}
   try{planRepair()}catch(e){}
-  if(!S.plan)return `<section class="card stack" style="gap:10px;border:2px solid var(--accent)"><h3>NEET-SS study plan</h3>
-    <p class="small muted" style="margin:0">A day-by-day timetable to 11 December: each day a topic to read and its MCQs to finish the same day, one full study pass, then 2 revision rounds and a full mock. Missed days carry over.</p>
-    <button type="button" class="primary" id="planMake">Make my NEET-SS plan</button></section>`;
+  if(!S.plan)return `<section class="card stack" style="gap:10px;border:2px solid var(--accent)"><h3>FET study plan</h3>
+    <p class="small muted" style="margin:0">A day-by-day timetable to FET (${new Date(fetDate()+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}). Notes on 4 days a week (Mon, Tue, Thu, Fri) with their MCQs; MCQ-only practice on Wed and Sat; Sunday is a free catch-up day. One full pass through the notes, then 3 weeks of revision with a full FET mock every Saturday. Missed days carry over.</p>
+    <button type="button" class="primary" id="planMake">Make my FET plan</button></section>`;
   const t=planToday(),bl=planBacklog(),k=dkey();const idx=S.plan.days.findIndex(d=>d.d===k);
   const left=daysTo(S.plan.exam);
-  const rows=S.plan.days.map((d,i)=>{const half=!planDone(d)&&planMcqDone(d);const st=planDone(d)?"✓":half?"MCQs ✓":d.d<k?"✗":d.d===k?"●":"";const ph=PHASE[d.type][0];
-    return `<div style="display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);${d.d===k?"font-weight:700;":""}"><span class="mono small">${new Date(d.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span><span class="small">${ph}${d.topics.length?": "+esc(d.topics.join(", ")):""}${d.type==="study"?`<br><span class="muted">${esc(d.read.join(", "))}</span>`:""}</span><span class="small" style="white-space:nowrap;color:${planDone(d)?"var(--good)":half?"var(--warn,#c98a00)":d.d<k?"var(--bad)":"var(--accent)"}"${half?` title="MCQs finished; tick the reading box to complete this day"`:""}>${st}</span></div>`}).join("");
+  const rows=S.plan.days.map((d,i)=>{const half=!planDone(d)&&planMcqDone(d);const st=planDone(d)?"✓":half?"MCQs ✓":d.d<k?"✗":d.d===k?"●":"";const ph=(PHASE[d.type]||PHASE.study)[0];
+    return `<div style="display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);${d.d===k?"font-weight:700;":""}"><span class="mono small">${new Date(d.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span><span class="small">${ph}${d.topics.length?": "+esc(d.topics.join(", ")):""}${d.type==="study"||d.type==="rev1"?`<br><span class="muted">📖 ${esc(d.read.join(", "))}</span>`:""}</span><span class="small" style="white-space:nowrap;color:${planDone(d)?"var(--good)":half?"var(--warn,#c98a00)":d.d<k?"var(--bad)":"var(--accent)"}"${half?` title="MCQs finished; tick the reading box to complete this day"`:""}>${st}</span></div>`}).join("");
   return `<section class="card stack" style="gap:12px;border:2px solid var(--accent)">
-   <div class="row" style="justify-content:space-between;align-items:baseline"><h3>NEET-SS plan${idx>=0?` · day ${idx+1} of ${S.plan.days.length}`:""}</h3><span class="mono small muted">${left>0?left+" days to go":""}</span></div>
+   <div class="row" style="justify-content:space-between;align-items:baseline"><h3>FET plan${idx>=0?` · day ${idx+1} of ${S.plan.days.length}`:""}</h3><span class="mono small muted">${left>0?left+" days to go":""}</span></div>
    ${bl.length?`<div class="msg err" style="margin:0">${bl.length} missed day${bl.length===1?"":"s"} to catch up. Finish ${bl.length===1?"it":"them"} first; questions you answer count towards the oldest unfinished day.</div>`:""}
    ${bl.slice(0,2).map(d=>planDayHTML(d,"Catch up "+new Date(d.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}))).join("")}
    ${t?planDayHTML(t,"Today"):`<p class="small muted" style="margin:0">${k<S.plan.days[0].d?"Your plan starts on "+S.plan.days[0].d+".":"The plan has finished. All the best for the exam!"}</p>`}
@@ -1682,18 +1678,18 @@ function planCard(){
     <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="planRe">Re-plan from today</button></div></details>
   </section>`}
 function bindPlan(){
-  const mk=document.getElementById("planMake");if(mk)mk.onclick=()=>{S.plan=planMake();if(!S.examDate)S.examDate=neetDate();save();render()};
+  const mk=document.getElementById("planMake");if(mk)mk.onclick=()=>{S.plan=planMake();S.examDate=fetDate();save();render()};
   V().querySelectorAll("[data-pgo]").forEach(b=>b.onclick=()=>{const d=S.plan.days.find(x=>x.d===b.dataset.pgo);if(d)planStart(d)});
   V().querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{const [t,sb]=b.dataset.note.split("|");const p=pdfFor(t,sb||null);if(p)openPdf([p],p.title);else openNotes(t,sb||null)});
-  V().querySelectorAll("[data-pdfday]").forEach(b=>b.onclick=()=>{const d=S.plan.days.find(x=>x.d===b.dataset.pdfday);if(d)openPdf(dayPdfs(d),PHASE[d.type][0]+": "+d.topics.join(", "))});
+  V().querySelectorAll("[data-pdfday]").forEach(b=>b.onclick=()=>{const d=S.plan.days.find(x=>x.d===b.dataset.pdfday);if(d)openPdf(dayPdfs(d),(PHASE[d.type]||PHASE.study)[0]+": "+d.topics.join(", "))});
   {const no=document.getElementById("ntOpen");if(no)no.onclick=()=>openNotes(null,null)}
   V().querySelectorAll("[data-pread]").forEach(c=>c.onchange=()=>{const d=S.plan.days.find(x=>x.d===c.dataset.pread);if(d){d.readDone=c.checked;save();render()}});
   const re=document.getElementById("planRe");if(re)re.onclick=()=>{if(confirmRe()){S.plan=planMake();save();render()}}}
 function confirmRe(){const b=document.getElementById("planRe");if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Tap again to rebuild the plan from today (your answers stay)";return false}
 function planNag(){const t=planToday(),bl=planBacklog(),d=bl[0]||t;if(!d||planDone(d))return "";
-  return `<section class="card stack" style="gap:8px;border:2px solid var(--accent)"><div class="label" style="color:var(--accent)">${bl.length?"Catch up first":"Today's NEET-SS plan"}</div>
+  return `<section class="card stack" style="gap:8px;border:2px solid var(--accent)"><div class="label" style="color:var(--accent)">${bl.length?"Catch up first":"Today's FET plan"}</div>
    <div><b>${esc(d.topics.join(", ")||PHASE[d.type][0])}</b> · ${Math.min(d.n,d.target)} of ${d.target} MCQs done</div>
-   <button type="button" class="primary" data-pgo="${d.d}">${d.type==="mock"?"Open the NEET-SS mock":d.n?"Continue today's plan MCQs":"Do today's plan MCQs"}</button>
+   <button type="button" class="primary" data-pgo="${d.d}">${d.type==="mock"?"Open the FET mock":d.n?"Continue today's plan MCQs":"Do today's plan MCQs"}</button>
    <span class="small muted">Other practice is allowed, but only questions from these topics count towards today's plan.</span></section>`}
 
 /* ---------- High-yield notes (written and checked by Claude, kept on GitHub: notes/index.json + notes/<topic>.json) ---------- */
