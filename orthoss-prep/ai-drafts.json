@@ -2629,17 +2629,6 @@
  "updated": "2026-12-14T14:20:36.220Z",
  "reviewLog": [
   {
-   "at": "2026-11-14T00:11:55.242367Z",
-   "kept": 1,
-   "fixed": 12,
-   "rejected": 12,
-   "written": 0,
-   "flagsFixed": 0,
-   "flagsDiscarded": 0,
-   "remaining": 197,
-   "remainingFlags": 0
-  },
-  {
    "at": "2026-11-14T00:12:47.092229Z",
    "kept": 2,
    "fixed": 11,
@@ -6502,6 +6491,19 @@
    "fixed": 5,
    "rejected": 45,
    "written": 20,
+   "flagsFixed": 0,
+   "flagsConfirmed": 0,
+   "flagsDiscarded": 0,
+   "remaining": 33,
+   "remainingFlags": 0
+  },
+  {
+   "at": "2026-12-14T18:24:00.317Z",
+   "by": "Claude",
+   "kept": 0,
+   "fixed": 0,
+   "rejected": 0,
+   "written": 24,
    "flagsFixed": 0,
    "flagsConfirmed": 0,
    "flagsDiscarded": 0,
