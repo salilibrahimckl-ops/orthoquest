@@ -52,13 +52,13 @@ if (errs.length) { console.error('NOT APPLIED. Fix these in review/decisions.jso
 const day = istDay(), tag = PFX + day.replace(/-/g, '') + '_';
 let n = mine.items.filter(q => String(q.id).startsWith(tag)).map(q => +String(q.id).slice(tag.length) || 0).reduce((a, b) => Math.max(a, b), 0);
 const nid = () => tag + String(++n).padStart(3, '0');
-const item = (x, topic, exam) => ({ id: nid(), topic: x.topic || topic, kind: 'AI-daily', q: x.q.trim(), o: x.o.map(o => o.trim()), a: +x.a, e: x.e.trim(), src: 'Exam-style', exam: exam || 'NEET-SS', year: '', fresh: true, proofed: true, reviewed: REVIEWER });
+const item = (x, topic, exam) => ({ id: nid(), topic: x.topic || topic, kind: 'AI-daily', q: x.q.trim(), o: x.o.map(o => o.trim()), a: +x.a, e: x.e.trim(), src: 'Exam-style', exam: exam || 'FET', year: '', fresh: true, proofed: true, reviewed: REVIEWER });
 const status = {}; let kept = 0, fixed = 0, rejected = 0, written = 0;
 for (const d of dec.drafts || []) { const q = byDraft.get(d.id);
   if (d.action === 'reject') { rejected++; status[d.id] = { status: 'rejected', reason: d.reason || '' }; continue }
   const it = item(d.action === 'fix' ? d : q, q.topic, q.exam); mine.items.push(it); d.action === 'fix' ? fixed++ : kept++;
   status[d.id] = { status: d.action === 'fix' ? 'fixed' : 'kept', pub: it.id } }
-for (const x of dec.written || []) { mine.items.push(item(x, x.topic, x.exam === "Kerala PSC" ? "Kerala PSC" : undefined)); written++ }
+for (const x of dec.written || []) { const it = item(x, x.topic, x.exam === "Kerala PSC" ? "Kerala PSC" : "FET"); if (it.exam === "FET") it.model = "fet"; mine.items.push(it); written++ }
 let fFixed = 0, fConf = 0, fDisc = 0; const t = Date.now();
 for (const f of dec.flags || []) {
   if (f.action === 'discard') { fDisc++; continue }

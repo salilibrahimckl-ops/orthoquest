@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=42;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=43;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">INI-SS · NEET-SS · FET · Kerala PSC <span class="small muted" style="font-weight:400">v4.11</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.12</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -2018,20 +2018,29 @@ function vPDone(){
 
 /* Exam patterns (checked Oct 2026 from published exam-pattern summaries; confirm against your exam's information bulletin). */
 const EXAMS={
+ fet:{name:"FET",by:"NBEMS",pos:4,neg:1,locked:true,secs:[["Part A",40,45],["Part B",60,60]],
+   note:"100 questions: Part A has 40 questions in 45 minutes, then Part B has 60 questions in 60 minutes. Part A locks when its time ends."},
+ kpsc:{name:"Kerala PSC",by:"Kerala PSC",pos:1,neg:1/3,locked:false,secs:[["Full paper",100,90]],
+   note:"Assistant Professor in Orthopaedics (Medical Education), Cat. 194/2026: online test, 100 questions in 90 minutes, +1 / −⅓."},
  neet:{name:"NEET-SS",by:"NBEMS",pos:4,neg:1,locked:true,secs:[["Section 1",50,50],["Section 2",50,50],["Section 3",50,50]],
    note:"150 questions in 3 time-bound sections of 50 questions and 50 minutes each. A section locks when its time ends, and you cannot go back to it."},
  ini:{name:"INI-SS",by:"AIIMS",pos:1,neg:1/3,locked:false,secs:[["Full paper",80,90]],
    note:"80 questions in 90 minutes. You can move freely between all questions until time ends."},
- fet:{name:"FET",by:"NBEMS",pos:4,neg:1,locked:true,secs:[["Part A",40,45],["Part B",60,60]],
-   note:"100 questions: Part A has 40 questions in 45 minutes, then Part B has 60 questions in 60 minutes. Part A locks when its time ends."},
- kpsc:{name:"Kerala PSC",by:"Kerala PSC",pos:1,neg:1/3,locked:false,secs:[["Full paper",100,90]],
-   note:"Assistant Professor in Orthopaedics (Medical Education), Cat. 194/2026: online test, 100 questions in 90 minutes, +1 / −⅓. Kerala PSC model questions come first, then the rest of the bank."},
  fnbt:{name:"Recall topics",by:"",pos:4,neg:1,locked:false,only:"fnb",secs:[],
    note:"Original questions written on the topics tested in FNB 2014–2024 and INI-SS recall papers. +4/−1, about 1 minute per question."},
  custom:{name:"Custom",by:"",pos:1,neg:0,locked:false,secs:[]}
 };
 const SCHEMES={neet:{n:"+4 / −1",pos:4,neg:1},ini:{n:"+1 / −⅓",pos:1,neg:1/3},none:{n:"+1 / no negative",pos:1,neg:0}};
-const mcfg={ex:"neet",count:20,scheme:"neet",mins:1,instant:false,fset:"all"};
+const mcfg={ex:"fet",count:20,scheme:"neet",mins:1,instant:false,fset:"all",pset:"mix"};
+/* FET and Kerala PSC mocks use only past-paper (PYQ-based) questions and curated model questions, never the general bank. */
+const PSETS={fet:[["mix","PYQ + model"],["pyq","PYQs only (FNB/FET 2014–2024)"],["model","Model questions only"]],
+ kpsc:[["mix","PYQ + model"],["psc2021","PSC 2021 paper"],["psc2018","PSC 2018 paper"],["model","Model questions only"]]};
+const PSC_PDFS=[["2021 · Asst Prof Ortho (6/2021/OL)","https://www.keralapsc.gov.in/sites/default/files/2021-04/ans.pdf"],["2018 · Senior Lecturer Ortho (10/2018/OL)","https://www.keralapsc.gov.in/sites/default/files/2019-04/FKEY-10-18-OL.pdf"]];
+const isPyq=(key,q)=>key==="fet"?(/^fnb/.test(q.set||"")||(q.src==="Recall PYQ"&&/^(fet|fnb)$/i.test(q.exam||""))):/^psc/.test(q.pyq||"");
+const isModel=(key,q)=>key==="fet"?(!q.set&&q.model==="fet"):(q.exam==="Kerala PSC"&&!q.pyq);
+function mockPool(key){const ps=(PSETS[key]||[]).some(x=>x[0]===mcfg.pset)?mcfg.pset:"mix",all=allQ();
+  if(ps==="pyq")return all.filter(q=>isPyq(key,q));if(ps==="model")return all.filter(q=>isModel(key,q));
+  if(/^psc/.test(ps))return all.filter(q=>q.pyq===ps);return all.filter(q=>isPyq(key,q)||isModel(key,q));}
 const FSETS=[["all","All years (100 Q)"],["fnb2024","FNB 2024"],["fnb2023","FNB 2023"],["fnb2022","FNB 2022"],["fnb2021","FNB 2021"],["fnb2020","FNB 2020"],["fnb2019","FNB 2019"],["fnb2018","FNB 2018"],["fnb2017","FNB 2017"],["fnb2016","FNB 2016"],["fnb2015","FNB 2015"],["fnb2014","FNB 2014"],["inimock","INI-SS mock"],["fnb","Video set"]];
 const fnbPool=()=>allQ().filter(q=>q.set&&(mcfg.fset==="all"||q.set===mcfg.fset));
 const LIVE="orthoss_mock_live";
@@ -2041,13 +2050,22 @@ const isRecallFor=(q,ex)=>q.src==="Recall PYQ"&&normEx(q.exam)===normEx(EXAMS[ex
 const markTxt=e=>"+"+e.pos+" / "+(e.neg?"−"+(e.neg===1/3?"⅓":e.neg):"no negative");
 function pattern(key){
   if(key==="fnbt"){const n=Math.min(fnbPool().length,mcfg.fset==="all"?100:999);const lab=(FSETS.find(f=>f[0]===mcfg.fset)||["",""])[1];return Object.assign({},EXAMS.fnbt,{name:"Recall topics"+(mcfg.fset==="all"?"":" · "+lab),secs:[["Full paper",n,Math.round(n*1.05)]]});}
+  if(PSETS[key]){const n=Math.min(mockPool(key).length,100);
+    if(key==="fet"&&n===100)return EXAMS.fet;
+    return Object.assign({},EXAMS[key],{secs:[["Full paper",n,Math.max(1,Math.round(n*(key==="kpsc"?0.9:1.05)))]]});}
   if(key!=="custom")return EXAMS[key];
   const s=SCHEMES[mcfg.scheme],n=Math.min(mcfg.count||allQ().length,allQ().length);
   return {name:"Custom",by:"",pos:s.pos,neg:s.neg,locked:false,secs:[["Full paper",n,Math.round(n*mcfg.mins)]],note:"Your own length, marking and timing."};
 }
 const totQ=p=>p.secs.reduce((a,s)=>a+s[1],0), totMin=p=>p.secs.reduce((a,s)=>a+s[2],0);
 function buildPaper(key){
-  const p=pattern(key),total=totQ(p),all=p.only?fnbPool():allQ();
+  const p=pattern(key),total=totQ(p),all=p.only?fnbPool():PSETS[key]?mockPool(key):allQ();
+  if(PSETS[key]){const fresh=a=>shuffle(a).sort((x,y)=>(S.att[x.id]?1:0)-(S.att[y.id]?1:0));
+    const py=fresh(all.filter(q=>isPyq(key,q))),mo=fresh(all.filter(q=>!isPyq(key,q)));
+    let take=mcfg.pset==="mix"?py.slice(0,Math.ceil(total/2)):[];take=take.concat(mo.slice(0,total-take.length));
+    if(take.length<total)take=take.concat(py.filter(q=>!take.includes(q)).slice(0,total-take.length));
+    const qs=shuffle(take);let from=0;const secs=p.secs.map(([n,c,m])=>{const s={n,from,to:from+c,min:m,end:null};from+=c;return s});
+    return {key,p,qs,secs,nRec:take.filter(q=>isPyq(key,q)).length};}
   let rec=(key==="custom"||p.only)?[]:shuffle(all.filter(q=>isRecallFor(q,key)||(key==="kpsc"&&q.exam==="Kerala PSC")));
   rec=rec.slice(0,Math.min(rec.length,Math.ceil(total*0.6)));            // the exam's own recall PYQs come first, up to 60% of the paper
   const used=new Set(rec.map(q=>q.id));
@@ -2076,14 +2094,15 @@ function catchUp(){ // the clock keeps running while the app is closed, as in th
 function vMock(){
   if(M&&!M.done)return vMQ();
   if(M&&M.done)return vMRes();
-  const key=mcfg.ex,p=pattern(key),total=p.only?fnbPool().length:allQ().length,need=totQ(p);
-  const recAll=(key==="custom"||p.only)?0:allQ().filter(q=>isRecallFor(q,key)||(key==="kpsc"&&q.exam==="Kerala PSC")).length,recUse=Math.min(recAll,Math.ceil(need*0.6));
+  const key=mcfg.ex,p=pattern(key),total=p.only?fnbPool().length:PSETS[key]?mockPool(key).length:allQ().length,need=totQ(p);
+  const recAll=(key==="custom"||p.only||PSETS[key])?0:allQ().filter(q=>isRecallFor(q,key)||(key==="kpsc"&&q.exam==="Kerala PSC")).length,recUse=Math.min(recAll,Math.ceil(need*0.6));
   const pick=Object.entries(EXAMS).map(([k,e])=>`<button type="button" data-x="${k}" aria-pressed="${key===k}">${e.name}</button>`).join("");
   const custom=key!=="custom"?"":`
    <div class="stack" style="gap:8px"><div class="label">Questions</div><div class="pick" id="mcount">${[20,40,0].map(c=>`<button type="button" data-c="${c}" aria-pressed="${mcfg.count===c}">${c?Math.min(c,total):"All "+total}</button>`).join("")}</div></div>
    <div class="stack" style="gap:8px"><div class="label">Marking</div><div class="pick" id="mscheme">${Object.entries(SCHEMES).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${mcfg.scheme===k}">${v.n}</button>`).join("")}</div></div>
    <div class="stack" style="gap:8px"><div class="label">Time per question</div><div class="pick" id="mmins">${[[.75,"45 s"],[1,"1 min"],[1.5,"90 s"]].map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${mcfg.mins===k}">${v}</button>`).join("")}</div></div>`;
-  const recLine=(key==="custom"||p.only)?"":recAll?`<div class="msg ok">${recAll} ${p.name} ${key==="kpsc"?"model question":"recall PYQ"}${recAll===1?"":"s"} in your bank. This paper puts ${recUse} of them first, then fills the rest with exam-style questions you haven't attempted.</div>`
+  const pAll=PSETS[key]?allQ():[],nP=pAll.filter(q=>isPyq(key,q)).length,nM=pAll.filter(q=>isModel(key,q)).length;
+  const recLine=PSETS[key]?`<div class="msg ok">This mock uses only ${key==="fet"?"FNB/FET past-paper topic questions":"Kerala PSC past-paper questions (2021, 2018; own words, same facts)"} (${nP}) and ${key==="fet"?"FET":"Kerala PSC"} model questions (${nM}), never random bank questions. Unattempted ones come first.</div>${key==="kpsc"?`<p class="small" style="margin:0">Official PSC papers with answer keys: ${PSC_PDFS.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(" · ")}</p>`:""}`:(key==="custom"||p.only)?"":recAll?`<div class="msg ok">${recAll} ${p.name} ${key==="kpsc"?"model question":"recall PYQ"}${recAll===1?"":"s"} in your bank. This paper puts ${recUse} of them first, then fills the rest with exam-style questions you haven't attempted.</div>`
     :`<div class="msg" style="background:var(--warn-soft);color:var(--warn)">No ${p.name} recall PYQs in your bank yet. Add them in Q-bank (Source: Recall PYQ, Exam: ${p.name}) and every ${p.name} mock will include them first, up to 60% of the paper.</div>`;
   V().innerHTML=`<section class="card stack">
    <div><h2>Mock test</h2><p class="muted small" style="margin:4px 0 0">Real exam pattern, real-time countdown, answers only after you submit.</p></div>
@@ -2095,15 +2114,17 @@ function vMock(){
      <div><div class="label">Max marks</div><div class="v">${need*p.pos}</div></div></div>
    <div class="sectbl">${p.secs.map(([n,c,m])=>`<div><span>${n}</span><span class="mono">${c} Q · ${m} min</span></div>`).join("")}</div>
    <p class="small" style="margin:0">${p.note}</p>`}
+   ${PSETS[key]?`<div class="stack" style="gap:8px"><div class="label">Questions from</div><div class="pick" id="mpset">${PSETS[key].map(([k,v])=>`<button type="button" data-ps="${k}" aria-pressed="${mcfg.pset===k}">${v}</button>`).join("")}</div></div>`:""}
    ${key==="fnbt"?`<div class="stack" style="gap:8px"><div class="label">Paper</div><div class="pick" id="mfset">${FSETS.map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="${mcfg.fset===k}">${v}</button>`).join("")}</div></div>`:""}
    ${recLine}
    ${(key==="custom"||!p.by)?"":`<p class="small muted" style="margin:0">Pattern of the ${p.by} exam as published for the latest session. If your information bulletin differs, use Custom.</p>`}
    <div class="stack" style="gap:8px"><div class="label">Answers</div><div class="pick" id="minst"><button type="button" data-i="0" aria-pressed="${!mcfg.instant}">After I submit (exam mode)</button><button type="button" data-i="1" aria-pressed="${mcfg.instant}">After each question</button></div></div>
    ${total<need?`<div class="msg err">The bank has ${total} questions; this paper needs ${need}.</div>`:""}
    <button type="button" class="primary full" id="mstart" ${total<need?"disabled":""}>Start ${p.name} mock · ${hms(totMin(p)*60000)}</button></section>`;
-  document.getElementById("mex").onclick=e=>{const b=e.target.closest("[data-x]");if(b){mcfg.ex=b.dataset.x;vMock()}};
+  document.getElementById("mex").onclick=e=>{const b=e.target.closest("[data-x]");if(b){mcfg.ex=b.dataset.x;mcfg.pset="mix";vMock()}};
   const mc=document.getElementById("mcount");if(mc)mc.onclick=e=>{const b=e.target.closest("[data-c]");if(b){mcfg.count=+b.dataset.c;vMock()}};
   const ms=document.getElementById("mscheme");if(ms)ms.onclick=e=>{const b=e.target.closest("[data-s]");if(b){mcfg.scheme=b.dataset.s;vMock()}};
+  const mps=document.getElementById("mpset");if(mps)mps.onclick=e=>{const b=e.target.closest("[data-ps]");if(b){mcfg.pset=b.dataset.ps;vMock()}};
   const mf=document.getElementById("mfset");if(mf)mf.onclick=e=>{const b=e.target.closest("[data-f]");if(b){mcfg.fset=b.dataset.f;vMock()}};
   document.getElementById("minst").onclick=e=>{const b=e.target.closest("[data-i]");if(b){mcfg.instant=b.dataset.i==="1";vMock()}};
   const mm=document.getElementById("mmins");if(mm)mm.onclick=e=>{const b=e.target.closest("[data-m]");if(b){mcfg.mins=+b.dataset.m;vMock()}};

@@ -24,7 +24,9 @@ const SUBT = {"Trauma":["pelvis and acetabulum","hip and femoral fractures","tib
  "Oncology":["bone-forming tumours","cartilage tumours","giant cell and cystic lesions","small round cell tumours","soft-tissue sarcoma","metastatic bone disease","biopsy and staging"],
  "Basic Sciences":["bone biology","cartilage and synovium","biomechanics and biomaterials","nerve and muscle","imaging physics","pharmacology and perioperative care"],
  "Infection & Metabolic":["osteomyelitis and septic arthritis","tuberculosis","rickets and osteomalacia","osteoporosis drugs","crystal arthropathy","Paget and metabolic bone disease","osteonecrosis"]};
-const STD = {"INI-SS":"INI-SS (AIIMS-run MCh entrance: MCh Joint Replacement, MCh Sports Medicine, MCh Hand Surgery). Difficult single-best-answer questions; many clinical vignettes; recent advances, named signs, classifications, implant and surgical-technique details; options that are all plausible.",
+const STD = {"FET":"FET (NBEMS fellowship entrance test for orthopaedic subspecialty fellowships: arthroplasty, spine, sports, hand, trauma, paediatric orthopaedics). Subspecialty-depth recall and decision questions; classifications, indications, surgical approaches, implant biomechanics, landmark trials.",
+ "Kerala PSC":"Kerala PSC Assistant Professor in Orthopaedics online test. Short, direct one-line questions across all orthopaedics plus applied anatomy, clinical examination signs and tests, eponymous fractures and signs, normal radiographic angles and measurements, orthoses and rehabilitation, and operative technique details (approaches and intervals, entry points, fixation methods).",
+ "INI-SS":"INI-SS (AIIMS-run MCh entrance: MCh Joint Replacement, MCh Sports Medicine, MCh Hand Surgery). Difficult single-best-answer questions; many clinical vignettes; recent advances, named signs, classifications, implant and surgical-technique details; options that are all plausible.",
  "NEET-SS":"NEET-SS (MCh/DrNB Orthopaedics entrance). Clinically oriented single-best-answer questions across all orthopaedics; management decisions, investigations of choice, classifications, complications, eponyms.",
  "FNB":"FNB / FET (NBEMS fellowship entrance in arthroplasty, spine, sports, hand, trauma, paediatric orthopaedics). Subspecialty-depth recall and decision questions; classifications, indications, surgical approaches, implant biomechanics, landmark trials."};
 
@@ -257,7 +259,7 @@ Reply with only a JSON array, one object per item: [{"i":1,"ok":true,"correct":n
   console.log('Topics from the NEET-SS timetable: ' + targets.map(t => t.topic + ' / ' + t.sub).join('; '));
   while ((strong ? published < N_NEW && newItems.length < N_NEW * 2 : newItems.length < N_NEW) && batch < 150 && timeLeft(5)) {
     const tg = targets[batch % targets.length], topic = tg.topic, sub = tg.sub;
-    const exam = ['NEET-SS', 'NEET-SS', 'FNB', 'NEET-SS', 'INI-SS'][batch % 5]; batch++;
+    const exam = ['FET', 'FET', 'Kerala PSC', 'FET', 'INI-SS'][batch % 5]; batch++;
     const recall = recallFor(bank, custom, topic, sub);
     const ex = recall.slice(0, 5);
     const avoid = shuf(all.filter(q => q.topic === topic).map(q => q.q.slice(0, 70))).slice(0, 20);

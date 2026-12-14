@@ -45,7 +45,7 @@ let n = mine.items.filter(q => String(q.id).startsWith(tag)).map(q => +String(q.
 const added = [], skipped = [];
 batch.forEach((x, i) => {
   const p = problem(x); if (p) return skipped.push(`#${i + 1} ${p} | ${String(x && x.q || '').slice(0, 70)}`);
-  const it = { id: tag + String(++n).padStart(3, '0'), topic: x.topic, kind: 'AI-daily', q: x.q.trim(), o: x.o.map(o => o.trim()), a: +x.a, e: x.e.trim(), src: 'Exam-style', exam: x.exam || 'NEET-SS', year: '', fresh: true, proofed: false, reviewed: 'Claude' };
+  const it = { id: tag + String(++n).padStart(3, '0'), topic: x.topic, kind: 'AI-daily', q: x.q.trim(), o: x.o.map(o => o.trim()), a: +x.a, e: x.e.trim(), src: 'Exam-style', exam: x.exam || 'FET', year: '', fresh: true, proofed: false, reviewed: 'Claude' };
   if (x.sub) it.sub = String(x.sub);
   mine.items.push(it); added.push(it);
   seen.add(norm(it.q)); pool.push(it); W.push(words(it.q + ' ' + it.o.join(' ')));
