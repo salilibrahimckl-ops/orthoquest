@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=47;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=48;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.16</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.17</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -1779,7 +1779,7 @@ function planCard(){
    ${bl.length?`<div class="msg" style="margin:0;background:var(--warn-soft);color:var(--warn)">${bl.length} open day${bl.length===1?"":"s"} to catch up whenever you can (Sunday is free for this). Extra questions you answer fill them automatically.</div>`:""}
    ${bl.slice(0,2).map(d=>planDayHTML(d,"Catch up "+new Date(d.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}))).join("")}
    ${t?planDayHTML(t,"Today"):`<p class="small muted" style="margin:0">${k<S.plan.days[0].d?"Your plan starts on "+S.plan.days[0].d+".":"The plan has finished. All the best for the exam!"}</p>`}
-   <details><summary class="small" style="cursor:pointer;font-weight:600">Full timetable (${S.plan.days.filter(planDone).length} of ${S.plan.days.length} days done)</summary><div class="small muted" style="margin-top:6px">✓ done · MCQs ✓ = MCQs finished, tick the reading box · catch up = still open (do it on Sunday). Every question you answer on a day counts for that day; extra questions fill earlier open days. You can also mark a day done yourself.</div><div style="margin-top:6px">${rows}</div>
+   <details><summary class="small" style="cursor:pointer;font-weight:600">Full timetable (${S.plan.days.filter(d=>d.d<=k&&d.type!=="catch"&&planDone(d)).length} of ${S.plan.days.filter(d=>d.type!=="catch").length} days done)</summary><div class="small muted" style="margin-top:6px">✓ done · MCQs ✓ = MCQs finished, tick the reading box · catch up = still open (do it on Sunday). Every question you answer on a day counts for that day; extra questions fill earlier open days. You can also mark a day done yourself.</div><div style="margin-top:6px">${rows}</div>
     <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="planRe">Re-plan from today</button></div></details>
   </section>`}
 function bindPlan(){
@@ -3207,7 +3207,9 @@ const sySig=()=>S.custom.map(q=>q.id).sort().join(",")+"|"+(S.del||[]).slice().s
 function syncCheck(){if(!(syTok()||relayReady())||!isDev()||SY.busy)return;if(sySig()===syMeta().sig)return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncNow(true),1500)}
 const b64e=str=>{const u=new TextEncoder().encode(str);let b="";for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)};
 const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-async function syPull(tok){
+/* fetch with a time limit so a slow connection never leaves a button spinning */
+function tfetch(u,o,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||60000);return fetch(u,Object.assign({},o||{},{signal:c.signal})).finally(()=>clearTimeout(t))}
+async function syPull(tok,force){
   if(tok){const h={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
     const r=await fetch(SYNC_API+"?ref=main&t="+Date.now(),{headers:h,cache:"no-store"});
     if(r.status===404)return {data:{items:[],deleted:[]},sha:null};
@@ -3216,11 +3218,16 @@ async function syPull(tok){
     const j=await r.json();let txt=j.content?b64d(j.content):"";
     if(!txt&&j.download_url){const r2=await fetch(SYNC_API+"?ref=main",{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github.raw"},cache:"no-store"});txt=await r2.text()}
     return {data:JSON.parse(txt||"{}"),sha:j.sha}}
-  const r=await fetch(SYNC_RAW+"?t="+Date.now(),{cache:"no-store"});if(r.status===404)return {data:{items:[],deleted:[]},sha:null};
-  if(!r.ok)throw new Error("http "+r.status);return {data:await r.json(),sha:null}}
-function syMerge(d){
+  // The shared question file is large (~11 MB): first ask GitHub for its version id and download it only when it has changed.
+  let sha=null;try{const mr=await tfetch(SYNC_API+"?ref=main&t="+Date.now(),{cache:"no-store"},15000);if(mr.ok){const j=await mr.json();sha=j.sha||null}}catch(e){}
+  if(sha&&!force&&localStorage.getItem("orthoss_sync_sha")===sha)return {data:null,sha};
+  const r=await tfetch(SYNC_RAW+"?t="+Date.now(),{cache:"no-store"},180000);if(r.status===404)return {data:{items:[],deleted:[]},sha:null};
+  if(!r.ok)throw new Error("http "+r.status);const data=await r.json();return {data,sha,newSha:sha}}
+function syMerge(d){if(!d)return {got:0,removed:0};
   const del=new Set([...(S.del||[]),...(d.deleted||[])]);const have=new Map(S.custom.map(q=>[q.id,q]));let got=0;
-  (d.items||[]).forEach(q=>{if(q&&q.id&&!have.has(q.id)&&!del.has(q.id)&&Array.isArray(q.o)&&q.o.length===4){have.set(q.id,q);got++}});
+  const sig=q=>[q.q,q.a,(q.o||[]).join("\u0001"),q.e,q.exam,q.img,q.pyq,q.sub,q.model,q.topic].join("\u0002");
+  (d.items||[]).forEach(q=>{if(!q||!q.id||del.has(q.id)||!Array.isArray(q.o)||q.o.length!==4)return;const old=have.get(q.id);
+    if(!old){have.set(q.id,q);got++}else if(sig(old)!==sig(q)){have.set(q.id,q);if(_subC)delete _subC[q.id];got++}});
   const before=S.custom.length;S.custom=[...have.values()].filter(q=>!del.has(q.id));S.del=[...del];
   S.ovr=S.ovr||{};let oc=0;Object.entries(d.overrides||{}).forEach(([id,v])=>{if(v&&(!S.ovr[id]||(v.t||0)>(S.ovr[id].t||0))){S.ovr[id]=v;oc++}});if(oc)applyOvr();
   return {got:got+oc,removed:before+got-S.custom.length}}
@@ -3228,8 +3235,9 @@ async function syncNow(manual){
   if(SY.busy)return;SY.busy=true;const tok=isDev()?syTok():"";
   try{
     for(let attempt=0;attempt<3;attempt++){
-      const {data,sha}=await syPull(tok);const m=syMerge(data);
-      persist();
+      const pulled=await syPull(tok,manual);const {sha}=pulled;let data=pulled.data;const m=syMerge(data);
+      if(m.got||m.removed)persist();if(pulled.newSha)try{localStorage.setItem("orthoss_sync_sha",pulled.newSha)}catch(e){}
+      if(!data){if(tok)continue;sySetMeta({sig:sySig(),at:Date.now()});SY.err=false;SY.msg="Up to date.";syRefresh();return}
       const remoteIds=new Set((data.items||[]).map(q=>q.id)),remoteDel=new Set(data.deleted||[]);
       const ro=data.overrides||{};
       if(!tok&&isDev()&&relayReady()){let rs={n:0};try{rs=await relaySend(data)}catch(e){rs={n:-1}}
@@ -3283,9 +3291,9 @@ const GH_BASE="https://raw.githubusercontent.com/salilibrahimckl-ops/orthoquest/
 const APPV=window.__APPV||0;const GH_API="https://api.github.com/repos/salilibrahimckl-ops/orthoquest/contents/orthoss-prep/";let UPD={busy:false,app:null,bank:null};
 async function updCheck(){
   const out={app:null,bank:null};const nc="?t="+Date.now();
-  try{let v=await fetch(GH_API+"app/version.json?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}}).then(r=>r.ok?r.json():null).catch(()=>null);
-    if(!v)v=await fetch(GH_BASE+"app/version.json"+nc,{cache:"no-store"}).then(r=>r.ok?r.json():null);if(v&&APPV&&+v.v>APPV)out.app=v}catch(e){}
-  try{const d=await fetch(GH_BASE+"questions.json"+nc,{cache:"no-store"}).then(r=>r.ok?r.json():null);
+  try{let v=await tfetch(GH_API+"app/version.json?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}},15000).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(!v)v=await tfetch(GH_BASE+"app/version.json"+nc,{cache:"no-store"},15000).then(r=>r.ok?r.json():null);if(v&&APPV&&+v.v>APPV)out.app=v}catch(e){}
+  try{const d=await tfetch(GH_BASE+"questions.json"+nc,{cache:"no-store"},60000).then(r=>r.ok?r.json():null);
     const cur=window.__bankUpd||BANK_UPDATED;if(d&&Array.isArray(d.raw)&&(d.raw.length>BANK.length||(d.raw.length===BANK.length&&String(d.updated||"")>cur)))out.bank=d}catch(e){}
   return out}
 function updShow(t,err){const m=document.getElementById("updMsg");if(!m)return;m.hidden=!t;m.textContent=t||"";m.className="msg "+(err?"err":"ok")}
@@ -3293,12 +3301,13 @@ async function updRun(){
   if(UPD.busy)return;UPD.busy=true;const b=document.getElementById("updBtn");if(b){b.textContent="Updating…";b.disabled=true}
   updShow("Checking for updates…");
   try{const before=S.custom.length;const u=await updCheck();let reload=false,parts=[];
-    if(u.app){const want="window.__APPV="+u.app.v+";";let h=await fetch(GH_BASE+"app/app.html?v="+u.app.v+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"");
+    if(u.app){const want="window.__APPV="+u.app.v+";";updShow("Downloading app version "+(u.app.name||u.app.v)+"…");let h=await tfetch(GH_BASE+"app/app.html?v="+u.app.v+"&t="+Date.now(),{cache:"no-store"},90000).then(r=>r.ok?r.text():"").catch(()=>"");
       if(h.indexOf(want)<0)h=await fetch(GH_API+"app/app.html?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}}).then(r=>r.ok?r.text():"").catch(()=>"");
       if(h.indexOf(want)<0)h="";
       if(h.length>100000&&h.indexOf("orthoss-app-ok")>0){try{try{localStorage.setItem("orthoss_app_html",h)}catch(e){Object.keys(localStorage).filter(k=>k.indexOf("orthoss_nt_")===0&&k!=="orthoss_nt_index").forEach(k=>localStorage.removeItem(k));localStorage.setItem("orthoss_app_html",h)}localStorage.setItem("orthoss_app_v",String(u.app.v));localStorage.removeItem("orthoss_app_bad");reload=true;parts.push("new app version "+(u.app.name||u.app.v))}catch(e){parts.push("couldn't save the new app version (phone storage full)")}}}
     if(u.bank){try{localStorage.setItem("orthoss_remote_bank",JSON.stringify(u.bank));reload=true;const n=u.bank.raw.length-BANK.length;parts.push(n>0?n+" new bank question"+(n===1?"":"s"):"question corrections")}catch(e){}}
-    await syncNow(false);const got=S.custom.length-before;if(got>0)parts.push(got+" new shared question"+(got===1?"":"s"));
+    if(reload){updShow("Downloaded "+parts.join(", ")+". Restarting… (new questions download in the background after the restart)");setTimeout(()=>location.reload(),900);return}
+    updShow("Checking for new and corrected questions…");await syncNow(false);const got=S.custom.length-before;if(got>0)parts.push(got+" new shared question"+(got===1?"":"s"));
     if(reload){updShow("Downloaded "+parts.join(", ")+". Restarting…");setTimeout(()=>location.reload(),900);return}
     updShow(parts.length?"Downloaded "+parts.join(", ")+".":"You're up to date.");setTimeout(()=>updShow(""),4000);
   }catch(e){updShow("Couldn't check for updates. Check your internet connection.",true)}
