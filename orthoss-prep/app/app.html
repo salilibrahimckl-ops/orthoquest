@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=46;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=47;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.15</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.16</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -1637,21 +1637,118 @@ function planCount(q){return; if(!S.plan)return;const k=dkey();
   /* inside a plan session, credit the day being done (not an older day that shares the topic) */
   if(P&&P.plan&&!P.done){const d=S.plan.days.find(x=>x.d===P.plan);if(d&&d.n<d.target&&(!d.topics.length||d.topics.includes(q.topic))){d.n++;return}}
   const open=S.plan.days.filter(d=>d.d<=k&&d.n<d.target&&(!d.topics.length||d.topics.includes(q.topic)));if(open.length)open[0].n++}
+/* Subtopic of a question (for plan days): its saved subtopic if it has one, otherwise the subtopic whose keywords it matches best. */
+const SUBKW={
+"Trauma":{
+"pelvis and acetabulum":/pelvi|acetabul|sacr(um|al|o)|symphys|pubic|ram(us|i)\b|iliac wing|ilium|young.?burgess|tile\b|letournel|judet|corona mortis|sacroiliac|open.?book|duverney|ischi(al|um)|morel|floating hip/i,
+"hip and femoral fractures":/femoral neck|neck of femur|intertrochanter|subtrochanter|trochanteric|garden|pauwels|femoral (shaft|head)|pipkin|hip fracture|dhs|dynamic hip|sliding hip|cephalomedullary|tip.?apex|hip dislocation|distal femur|supracondylar femur|hoffa|atypical femoral|singh index|nailing of the femur|femur fracture/i,
+"tibial plateau and pilon":/plateau|schatzker|pilon|plafond|r[uü]edi|tibial shaft|tibia(l)? fracture|bumper|segond|tibial spine|floating knee|patella(r)? fracture|patellar? tendon rupture|quadriceps tendon/i,
+"ankle fractures":/ankle fracture|malleol|weber|lauge|danis|syndesmo|maisonneuve|tillaux|triplane|bimalleol|trimalleol|deltoid|volkmann fragment|posterior malleol|wagstaffe/i,
+"proximal humerus and shoulder girdle":/proximal humer|neer|hertel|clavic|scapul|acromioclavic|ac joint|rockwood|sternoclavic|glenoid fracture|floating shoulder|humeral (head|neck|shaft)|holstein|surgical neck|greater tuberosit|shoulder dislocation/i,
+"elbow and forearm":/elbow|olecran|radial head|coronoid|capitell|monteggia|galeazzi|essex|terrible triad|forearm|both.?bone|nightstick|mason|regan|distal humer|intercondylar humer|ulna(r)? shaft|radial shaft/i,
+"distal radius and carpus":/distal radius|colles|smith|barton|chauffeur|die.?punch|radial (inclination|height)|volar tilt|druj|carp(al|us)|scaphoid|lunate|perilunate|hamate|metacarp|bennett|rolando|boxer|phalan|frykman/i,
+"polytrauma, open fractures and compartment syndrome":/polytrauma|damage control|atls|gustilo|open fracture|compartment|fasciotom|mangled|mess\b|fat embol|iss\b|injury severity|trauma score|glasgow|gcs|shock|haemorrhag|hemorrhag|tourniquet|crush|rhabdo|tetanus|early total care|lactate|triad of death|tscherne/i,
+"fracture healing and fixation principles":/fracture healing|callus|union|nonunion|non-union|malunion|perren|strain theory|lag screw|compression plat|locking plat|lcp|dcp|bridging|tension band|buttress|interlock|intramedullary|k.?wire|external fix|ilizarov|bone graft|bmp|primary (bone )?healing|secondary (bone )?healing|working length|screw|plate/i},
+"Spine":{
+"cervical trauma":/atlas|axis\b|jefferson|hangman|odontoid|dens\b|c1|c2|cervical (spine )?(injur|fractur|trauma|dislocation|facet)|facet dislocation|subaxial|slics|clay.?shovel|whiplash|nexus|canadian c.?spine|spinal shock|central cord|brown|anterior cord|asia|frankel|halo/i,
+"thoracolumbar trauma":/thoracolumbar|burst|chance|flexion.?distraction|denis|tlics|ao spine|wedge compression|seat.?belt|three.?column|vertebral compression|kyphoplast|vertebroplast/i,
+"degenerative cervical myelopathy":/myelopath|cervical spondyl|ossification of (the )?posterior longitudinal|opll|laminoplast|hoffmann|lhermitte|inverted supinator|nurick|joa\b|cervical radiculopath|spurling|cervical disc/i,
+"lumbar disc and stenosis":/lumbar|disc (prolapse|herniation)|sciatic|slr\b|straight leg|cauda equina|canal stenosis|claudication|spondylolys|spondylolisth|meyerding|pars|modic|discectomy|radiculopath|femoral stretch|schober|low back/i,
+"scoliosis and deformity":/scolio|cobb|kyphos|scheuermann|adams|risser|lenke|king|hemivertebra|congenital spine|klippel|neuromuscular curve|rib hump|sagittal imbalance|boston brace|milwaukee/i,
+"spinal tuberculosis and infection":/pott|spinal tuberc|spinal tb|tuberculous spond|discitis|spondylodiscitis|epidural abscess|cold abscess|paraplegia|kyphosis in tb|gibbus|costotransversectomy|anterolateral decompression/i,
+"spinal tumours and metastases":/spinal (tumou?r|metast)|tokuhashi|tomita|sins\b|epidural spinal cord compression|escc|vertebral (haemangioma|hemangioma|metast)|chordoma|spinal cord compression|bilsky|nomS|nomS/i,
+"spinopelvic alignment":/pelvic incidence|pelvic tilt|sacral slope|sagittal vertical axis|sva\b|spinopelvic|lumbar lordosis|t1 pelvic|flat back|roussouly|chin.?brow/i},
+"Arthroplasty":{
+"THA approaches and complications":/tha\b|total hip|hip arthroplast|hip replacement|acetabular cup|lewinnek|anteversion|posterior approach|anterolateral approach|hardinge|direct anterior|leg length|dislocation after|heterotopic|brooker|trendelenburg|femoral stem|cemented|uncemented|press.?fit|hemiarthroplasty/i,
+"TKA balancing and alignment":/tka\b|total knee|knee arthroplast|knee replacement|gap balanc|flexion gap|extension gap|valgus knee|varus knee|mechanical axis|kinematic|posterior.?stabil|cruciate.?retain|patellar resurf|patellar clunk|femoral rotation|whiteside|epicondylar axis|tibial slope|mcl release/i,
+"periprosthetic infection (ICM criteria)":/periprosthetic (joint )?infection|pji|icm|msis|alpha.?defensin|leukocyte esterase|dair|two.?stage|one.?stage|spacer|sinus tract/i,
+"bearing surfaces and wear":/bearing|polyethylene|uhmwpe|highly cross|wear|osteolysis|metal.?on.?metal|ceramic|squeak|trunnion|pseudotumou?r|altr|corrosion|cobalt|chromium|head size/i,
+"revision arthroplasty":/revision|paprosky|aori|bone loss|vancouver|felix|periprosthetic fracture|cone|sleeve|impaction graft|loosening|gruen|delee/i,
+"shoulder arthroplasty":/shoulder arthroplast|reverse (total )?shoulder|rtsa|hemiarthroplasty of (the )?shoulder|glenoid (component|loosening)|notching|cuff tear arthropathy|anatomic total shoulder/i,
+"unicompartmental and osteotomy":/unicompartment|uka|oxford knee|high tibial osteotomy|hto|osteotomy|opening wedge|closing wedge|distal femoral osteotomy|fujisawa|patellofemoral arthroplast/i},
+"Sports & Arthroscopy":{
+"ACL and PCL":/acl|anterior cruciate|pcl|posterior cruciate|lachman|pivot shift|drawer|segond|graft|tunnel|posterolateral corner|plc|dial test|mcl|collateral ligament|o.donoghue|unhappy triad|reverse pivot/i,
+"menisci and cartilage":/menisc|mcmurray|apley|thessaly|bucket.?handle|discoid|cartilage (defect|repair)|microfracture|aci\b|mact|osteochondral|oats|mosaicplast|osteochondritis|ocd\b|outerbridge|icrs|red.?red|ramp lesion|root tear/i,
+"patellofemoral instability":/patellofemoral|patell(ar)? (instab|dislocat)|mpfl|tt.?tg|trochlear dysplasia|dejour|insall|caton|blackburne|patella alta|q.?angle|apprehension|fulkerson|elmslie/i,
+"shoulder instability":/shoulder (instab|dislocat)|bankart|hill.?sachs|latarjet|remplissage|glenoid bone loss|on.?track|apprehension|relocation|ambri|tubs|slap|posterior instab|load.?and.?shift|sulcus/i,
+"rotator cuff":/rotator cuff|supraspinatus|infraspinatus|subscapularis|teres minor|impingement|neer|hawkins|jobe|empty can|drop arm|lift.?off|belly press|bear hug|acromio|calcific tend|goutallier|frozen shoulder|adhesive capsulitis|biceps tenod/i,
+"hip arthroscopy and FAI":/fai\b|femoroacetabular|cam\b|pincer|alpha angle|crossover sign|labral tear|hip arthroscop|lcea|lateral centre.?edge|tönnis|fadir|faber/i,
+"elbow in throwers":/thrower|valgus extension overload|ucl|ulnar collateral|tommy john|little league elbow|olecranon stress|osteochondritis.*capitell|panner|moving valgus|lateral epicondyl|tennis elbow|golfer|medial epicondyl|cozen|mill/i,
+"sports medicine and anti-doping":/doping|wada|anabolic|erythropoietin|sports medicine|concussion|return to play|female athlete|heat stroke|sudden cardiac|exercise/i},
+"Paediatric Ortho":{
+"DDH":/ddh|developmental dysplasia|ortolani|barlow|galeazzi sign|pavlik|graf|hilgenreiner|perkin|shenton|acetabular index|salter osteotomy|pemberton|dega|closed reduction.*hip|congenital dislocation of the hip/i,
+"Perthes and SCFE":/perthes|legg|calv|scfe|slipped capital|klein|trethowan|southwick|loder|catterall|herring|lateral pillar|stulberg|salter.?thompson|caterall|head at risk|in situ fixation|dunn/i,
+"clubfoot and foot deformities":/clubfoot|club foot|ctev|talipes|ponseti|pirani|dimeglio|vertical talus|metatarsus adductus|tarsal coalition|calcaneonavicular|calcaneovalgus|kohler|köhler|sever|freiberg|accessory navicular/i,
+"paediatric fractures":/salter.?harris|physeal|supracondylar|gartland|lateral condyle|milch|medial epicondyle|toddler|greenstick|buckle|torus|plastic deformation|non.?accidental|child abuse|baumann|t.?condylar|pulled elbow|tillaux|triplane|children.*fracture|paediatric fracture|pediatric fracture/i,
+"cerebral palsy and neuromuscular":/cerebral palsy|gmfcs|spastic|diplegi|hemipleg|quadripleg|botulinum|baclofen|rhizotomy|crouch|equinus gait|duchenne|gowers|muscular dystrophy|spina bifida|myelomeningocele|arthrogryposis|sma\b|spinal muscular|charcot.?marie|polio|friedreich/i,
+"skeletal dysplasias":/dysplasia|achondroplas|fgfr3|pseudoachondro|comp\b|osteogenesis imperfecta|sillence|mucopolysacc|morquio|hurler|cleidocranial|diastrophic|sed\b|med\b|multiple epiphyseal|spondyloepiphyseal|marfan|ehlers|nail.?patella|osteopetros|enchondromatosis|exostos/i,
+"bone and joint infection in children":/kocher criteria|septic arthritis.*child|child.*septic|neonatal osteomyelitis|kingella|infant.*infection|transient synovitis|tom smith|paediatric osteomyelitis|pediatric osteomyelitis|metaphyseal abscess|subacute osteomyelitis|brodie/i},
+"Hand & Upper Limb":{
+"flexor and extensor tendons":/flexor tendon|extensor tendon|zone (i|ii|iii|iv|v|1|2|3|4|5)\b|no man|jersey|fdp|fds|mallet|boutonni|swan.?neck|central slip|sagittal band|kessler|pulley|quadriga|lumbrical plus|tendon transfer|tenolysis|trigger finger|de quervain|finkelstein|intersection syndrome|elson|kleinert|duran/i,
+"nerve compression and injury":/carpal tunnel|phalen|tinel|durkan|cubital tunnel|guyon|ulnar nerve|median nerve|radial nerve|posterior interosseous|anterior interosseous|pronator syndrome|froment|wartenberg|claw hand|wrist drop|seddon|sunderland|neurapraxia|axonotmesis|neurotmesis|nerve conduction|emg|nerve repair|nerve graft|martin.?gruber|riche|tardy ulnar/i,
+"brachial plexus":/brachial plexus|erb|klumpke|horner|root avulsion|preganglionic|postganglionic|nerve transfer|oberlin|obstetric brachial|thoracic outlet|parsonage/i,
+"carpal instability and scaphoid":/scaphoid|scapholunate|lunotriquetral|disi|visi|terry thomas|watson|slac|snac|perilunate|mayfield|kienb|lichtman|preiser|carpal instab|ring sign|herbert|snuffbox/i,
+"hand infections":/paronychia|felon|kanavel|flexor sheath infection|tenosynovitis.*infect|bite|fight bite|deep space|web space|thenar space|midpalmar|herpetic whitlow|necrotising fasciitis.*hand|collar.?stud/i,
+"congenital hand":/syndactyly|polydactyly|radial (club|longitudinal|dysplasia)|ulnar club|thumb hypoplasia|blauth|wassel|cleft hand|camptodactyly|clinodactyly|madelung|vickers|symbrachydactyly|amniotic|constriction ring|tar syndrome|holt.?oram|congenital (trigger|hand)/i,
+"Dupuytren and rheumatoid hand":/dupuytren|rheumatoid (hand|wrist)|caput ulnae|vaughan|ulnar drift|z.?thumb|nalebuff|garrod|ledderhose|peyronie|cord|fasciectomy|collagenase|tabletop|mannerfelt/i},
+"Foot & Ankle":{
+"hallux valgus and forefoot":/hallux|bunion|chevron|scarf|lapidus|akin|intermetatarsal|hva\b|ima\b|dmaa|sesamoid|metatarsalgia|morton|neuroma|claw toe|hammer toe|mallet toe|freiberg|turf toe|bunionette|cheilectomy/i,
+"flatfoot and cavus foot":/flatfoot|flat foot|pes planus|pes cavus|cavovarus|cavus|tibialis posterior (dysfunction|insufficien)|too many toes|single heel raise|coleman block|johnson.?strom|medializing calcaneal|evans|cotton osteotomy|spring ligament|tarsal coalition|jack test/i,
+"Achilles and tendons":/achilles|thompson|simmonds|matles|haglund|insertional tendin|peroneal tendon|peroneus|tendinopath|retrocalcaneal|plantar fasci|baxter/i,
+"diabetic foot and Charcot":/diabetic|charcot|neuropathic|wagner|eichenholtz|brodsky|total contact cast|offloading|ulcer|probe.?to.?bone|amputation/i,
+"ankle arthritis and instability":/ankle (arthritis|arthrodesis|replacement|instab|sprain)|atfl|calcaneofibular ligament|brostr|anterior drawer|talar tilt|ankle impingement|os trigonum|osteochondral (lesion|defect) of the talus|total ankle/i,
+"talus and calcaneus":/talus|talar|hawkins|calcane|sanders|bohler|böhler|gissane|essex.?lopresti|tongue.?type|lisfranc|chopart|jones fracture|fifth metatarsal|navicular|cuboid|subtalar|sinus tarsi/i},
+"Oncology":{
+"bone-forming tumours":/osteosarcoma|osteoid osteoma|osteoblastoma|parosteal|periosteal osteosarcoma|sunburst|codman|bone island|enostosis|osteoma\b|telangiectatic/i,
+"cartilage tumours":/chondrosarcoma|enchondroma|osteochondroma|exostos|chondroblastoma|chondromyxoid|ollier|maffucci|chondroid|rings and arcs|popcorn|dedifferentiated|clear cell chondro/i,
+"giant cell and cystic lesions":/giant cell|gct\b|denosumab|aneurysmal bone cyst|abc\b|unicameral|simple bone cyst|fallen fragment|fibrous dysplasia|non.?ossifying|nof\b|fibroma|langerhans|eosinophilic granuloma|histiocytosis|adamantinoma|osteofibrous/i,
+"small round cell tumours":/ewing|small round|myeloma|plasmacytoma|lymphoma of bone|t\(11;22\)|onion.?peel|rhabdomyosarcoma|neuroblastoma/i,
+"soft-tissue sarcoma":/soft.?tissue sarcoma|liposarcoma|synovial sarcoma|leiomyosarcoma|undifferentiated pleomorphic|mfh|fibrosarcoma|desmoid|lipoma|schwannoma|neurofibroma|pvns|tenosynovial giant|myositis ossificans|epithelioid sarcoma|clear cell sarcoma|unplanned excision/i,
+"metastatic bone disease":/metasta|mirels|pathological fracture|pathologic fracture|prophylactic fix|breast|prostate|renal cell|thyroid|lung cancer|skeletal related|hypercalcaemia of malignancy|bisphosphonate.*cancer|carcinoma/i,
+"biopsy and staging":/biopsy|staging|enneking|msts|ajcc|margin|wide excision|marginal|intralesional|compartment(al)?\b.*tumou?r|limb salvage|neoadjuvant|chemotherapy|huvos|necrosis rate|skip lesion|rotationplasty|endoprosthe/i},
+"Basic Sciences":{
+"bone biology":/osteoblast|osteoclast|osteocyte|rank|opg|sclerostin|wnt|bone remodel|haversian|cortical bone|cancellous|woven|lamellar|hydroxyapatite|bone matrix|osteoid|osteonectin|osteocalcin|bmp|physis|growth plate|zone of|ossification|blood supply of bone|periosteum/i,
+"cartilage and synovium":/articular cartilage|chondrocyte|proteoglycan|aggrecan|type ii collagen|collagen type|tidemark|synovi|synovial fluid|lubricin|hyaluron|meniscus composition|osteoarthritis (pathology|biochem)|mmp|il.?1/i,
+"biomechanics and biomaterials":/biomechan|young.?s modulus|modulus of elasticity|stress|strain|stiffness|viscoelastic|creep|fatigue|titanium|stainless steel|cobalt.?chrom|peek|polymethyl|bone cement|pmma|torque|moment|lever arm|joint reaction force|hysteresis|anisotrop|toughness|yield point/i,
+"nerve and muscle":/muscle fibre|muscle fiber|sarcomere|type i fibre|type ii fibre|motor unit|neuromuscular junction|acetylcholine|action potential|myelin|schwann|wallerian|nerve conduction velocity|tendon (structure|healing)|ligament (structure|healing)|golgi|muscle spindle|eccentric|concentric|isometric/i,
+"imaging physics":/x.?ray (tube|physics|beam)|radiation|dose|sievert|gray\b|fluoroscop|c.?arm|mri (physics|sequence)|t1|t2|stir|gadolinium|ultrasound (physics|probe)|ct (number|hounsfield)|hounsfield|dexa|dxa|bone scan|technetium|pet|scintigraph|anode|collimat|alara/i,
+"pharmacology and perioperative care":/antibiotic prophylaxis|cefazolin|vancomycin|tranexamic|thromboprophylaxis|dvt|pulmonary embol|lmwh|heparin|warfarin|rivaroxaban|aspirin|nsaid|opioid|local anaesthetic|lidocaine|bupivacaine|nerve block|tourniquet time|anaesthes|anesthes|blood transfusion|asa grade|perioperative|surgical site infection|malignant hyperthermia/i},
+"Infection & Metabolic":{
+"osteomyelitis and septic arthritis":/osteomyelitis|septic arthritis|sequestrum|involucrum|cloaca|cierny|brodie|garre|staphylococcus|mrsa|gonococc|salmonella|kingella|pseudomonas|necrotising fasciitis|gas gangrene|mycetoma|madura|fungal|bone infection/i,
+"tuberculosis":/tuberc|\btb\b|phemister|rice bod|caries sicca|spina ventosa|tom smith|cold abscess|att\b|anti.?tubercular|genexpert|cbnaat|mantoux|igra|kerala tb/i,
+"rickets and osteomalacia":/rickets|rachitic|osteomalacia|looser|vitamin d|calcitriol|phosphat|hypophosphat|fgf23|renal osteodystrophy|rugger|cupping|fraying|harrison|windswept/i,
+"osteoporosis drugs":/osteoporo|bisphosphonate|alendronate|zoledron|denosumab|teriparatide|abaloparatide|romosozumab|raloxifene|serm|frax|t.?score|z.?score|atypical femoral|fragility fracture|calcitonin|strontium/i,
+"crystal arthropathy":/gout|urate|uric|tophus|tophi|pseudogout|cppd|chondrocalcinosis|pyrophosphate|hydroxyapatite deposition|birefringen|colchicine|allopurinol|febuxostat|martel|milwaukee/i,
+"Paget and metabolic bone":/paget|hyperparathyroid|brown tumou?r|parathyroid|pth|hypercalc|hypocalc|scurvy|vitamin c|fluorosis|acromegal|hypothyroid|cushing|gaucher|homocystin|alkaptonuria|ochronosis|osteopetros|hypophosphatasia|renal|sickle|haemophilia|hemophilia|thalassemi/i,
+"osteonecrosis":/osteonecrosis|avascular necrosis|avn\b|ficat|steinberg|crescent sign|core decompression|caisson|kienb|preiser|freiberg|osteochondrosis|bone infarct|steroid.?induced|alcohol.?induced|sickle cell.*hip/i}};
+
+const _subC={};
+function qSub(q){if(q.id in _subC)return _subC[q.id];const k=SUBKW[q.topic];let best=null;
+  if(k&&q.sub&&k[q.sub])best=q.sub;else if(k){let bs=0;const tail=(q.o||[]).join(" ")+" "+(q.e||"");
+    for(const sb in k){const re=new RegExp(k[sb].source,"gi");const n=(String(q.q).match(re)||[]).length*2+(tail.match(re)||[]).length;if(n>bs){bs=n;best=sb}}}
+  return _subC[q.id]=best}
+/* Subtopics a plan day's MCQs should come from: a notes day's own reading; a practice day's = the notes days since the last practice/catch-up day. */
+function daySubs(d){if(d.type==="study")return d.read.filter(r=>!/: all subtopics$/.test(r));
+  if(d.type==="prac"&&S.plan){const i=S.plan.days.findIndex(x=>x.d===d.d);const out=[];
+    for(let j=i-1;j>=0;j--){const x=S.plan.days[j];if(x.type!=="study")break;out.push(...x.read.filter(r=>!/: all subtopics$/.test(r)))}return out}
+  return []}
 function planQs(d){
-  const tp=d.topics,inT=q=>!tp.length||tp.includes(q.topic);const all=allQ().filter(inT);
+  const tp=d.topics,inT=q=>!tp.length||tp.includes(q.topic);let all=allQ().filter(inT);
+  const subs=daySubs(d);if(subs.length){const need=Math.max(5,d.target-d.n),inS=all.filter(q=>subs.includes(qSub(q)));
+    all=inS.length>=need?inS:inS.concat(shuffle(all.filter(q=>!inS.includes(q))).slice(0,need-inS.length))}
   const wrong=all.filter(q=>S.att[q.id]&&S.att[q.id].last===0),due=all.filter(q=>isDue(q.id)&&!wrong.includes(q)),fresh=all.filter(q=>!S.att[q.id]);
   const rest=all.filter(q=>!wrong.includes(q)&&!due.includes(q)&&!fresh.includes(q));
   const order=d.type==="study"?[fresh,wrong,due,rest]:d.type==="final"?[wrong,due,S.bm.map(id=>all.find(q=>q.id===id)).filter(Boolean),rest]:[wrong,due,fresh,rest];
   const seen=new Set(),out=[];order.forEach(g=>shuffle(g.slice()).forEach(q=>{if(!seen.has(q.id)){seen.add(q.id);out.push(q)}}));
   return out.slice(0,Math.max(5,d.target-d.n))}
 /* A plan day's question list is saved (S.planLive) so ending a session part-way, or closing the app, resumes the same list at the first unanswered question. */
-function planLive(d){const L=S.planLive;if(!L||L.d!==d.d||d.n>=d.target)return null;const map={};allQ().forEach(q=>map[q.id]=q);
+function planLive(d){const L=S.planLive;if(!L||L.d!==d.d||d.n>=d.target||!L.sub2)return null;const map={};allQ().forEach(q=>map[q.id]=q);
   const qs=L.ids.map(id=>map[id]).filter(Boolean),ans={};qs.forEach(q=>{if(L.ans[q.id]!=null)ans[q.id]=L.ans[q.id]});
   const i=qs.findIndex(q=>ans[q.id]==null);return i<0?null:{qs,ans,i}}
 function planStart(d){if(d.type==="mock"){tab="mock";mcfg.ex="fet";mcfg.pset="mix";render();window.scrollTo(0,0);return}
   const r=planLive(d);
   if(r){S.showDemo=false;save();P={qs:r.qs,i:r.i,ans:r.ans,prev:Object.keys(r.ans),done:false,plan:d.d,resumed:true};tab="practice";render();window.scrollTo(0,0);return}
-  const qs=planQs(d);if(!qs.length)return;S.planLive={d:d.d,ids:qs.map(q=>q.id),ans:{}};S.showDemo=false;save();P={qs,i:0,ans:{},prev:[],done:false,plan:d.d};tab="practice";render();window.scrollTo(0,0)}
+  const qs=planQs(d);if(!qs.length)return;S.planLive={d:d.d,ids:qs.map(q=>q.id),ans:{},sub2:true};S.showDemo=false;save();P={qs,i:0,ans:{},prev:[],done:false,plan:d.d};tab="practice";render();window.scrollTo(0,0)}
 function planDayHTML(d,label){const ph=PHASE[d.type]||PHASE.study,pct=d.target?Math.min(100,Math.round(d.n/d.target*100)):100,done=planDone(d);
   return `<div class="stack" style="gap:8px;padding:12px;border-radius:14px;background:var(--sunk)">
    <div class="row" style="justify-content:space-between;align-items:center"><div class="label" style="color:var(--accent)">${label} · ${ph[0]}</div>${done?`<span class="chip c-good">Done</span>`:""}</div>
@@ -1697,9 +1794,9 @@ function bindPlan(){
 function confirmRe(){const b=document.getElementById("planRe");if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Tap again to rebuild the plan from today (your answers stay)";return false}
 function planNag(){const t=planToday(),bl=planBacklog(),d=bl[0]||t;if(!d||planDone(d))return "";
   return `<section class="card stack" style="gap:8px;border:2px solid var(--accent)"><div class="label" style="color:var(--accent)">${bl.length?"Catch up first":"Today's FET plan"}</div>
-   <div><b>${esc(d.topics.join(", ")||PHASE[d.type][0])}</b> · ${Math.min(d.n,d.target)} of ${d.target} MCQs done</div>
+   <div><b>${esc(d.topics.join(", ")||(PHASE[d.type]||PHASE.study)[0])}</b>${daySubs(d).length?": "+esc(daySubs(d).join(", ")):""} · ${Math.min(d.n,d.target)} of ${d.target} MCQs done</div>
    <button type="button" class="primary" data-pgo="${d.d}">${d.type==="mock"?"Open the FET mock":d.n?"Continue today's plan MCQs":"Do today's plan MCQs"}</button>
-   <span class="small muted">Other practice is allowed, but only questions from these topics count towards today's plan.</span></section>`}
+   <span class="small muted">The plan MCQs come from the subtopics you read. Any extra practice also counts towards your day.</span></section>`}
 
 /* ---------- High-yield notes (written and checked by Claude, kept on GitHub: notes/index.json + notes/<topic>.json) ---------- */
 const NOTES_BASE="https://raw.githubusercontent.com/salilibrahimckl-ops/orthoquest/main/orthoss-prep/notes/";
