@@ -1865,34 +1865,9 @@
   "ai20261101_093"
  ],
  "pending": [],
- "pendingFlags": [
-  {
-   "id": "cai20261120_w15_036",
-   "q": "'Tripod effect' in cavovarus foot:",
-   "key": "Plantarflexed first ray forcing hindfoot varus",
-   "sug": null,
-   "second": "Plantarflexed first ray forcing hindfoot varus",
-   "issue": "The explanation conflates the tripod effect with forefoot-driven hindfoot varus. The tripod effect describes weight-bearing at the heel and the first and fifth metatarsal heads; option B is the closest available answer, though its wording is imprecise.",
-   "strong": false,
-   "day": "2026-12-17",
-   "t": 1797555230531
-  }
- ],
+ "pendingFlags": [],
  "updated": "2026-12-18T05:04:56.799Z",
  "reviewLog": [
-  {
-   "at": "2026-11-19T02:09:40.395Z",
-   "by": "free AI",
-   "kept": 35,
-   "fixed": 1,
-   "rejected": 0,
-   "written": 0,
-   "flagsFixed": 0,
-   "flagsConfirmed": 0,
-   "flagsDiscarded": 0,
-   "remaining": 191,
-   "remainingFlags": 14
-  },
   {
    "at": "2026-11-19T03:10:03.999Z",
    "by": "Claude",
@@ -5777,6 +5752,19 @@
    "flagsFixed": 0,
    "flagsConfirmed": 0,
    "flagsDiscarded": 0,
+   "remaining": 0,
+   "remainingFlags": 0
+  },
+  {
+   "at": "2026-12-19T03:17:25.093Z",
+   "by": "Claude",
+   "kept": 0,
+   "fixed": 0,
+   "rejected": 0,
+   "written": 34,
+   "flagsFixed": 0,
+   "flagsConfirmed": 0,
+   "flagsDiscarded": 1,
    "remaining": 0,
    "remainingFlags": 0
   }
