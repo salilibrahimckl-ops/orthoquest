@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Arabic Professor Prep</title>
+<meta name="claude:search" content="Practice app for the Kerala PSC Assistant Professor in Arabic descriptive exam. Five model papers with Arabic model answers, a two-hour exam timer with self-marking, questions sorted by ten syllabus modules, and links to official papers. Pomegranate red header with a star tile pattern, white pages, Arabic Naskh type.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+:root{color-scheme:light;--bg:#fff;--ink:#23090f;--soft:#6d4a53;--red:#8e1538;--redt:#8e1538;--teal:#007c80;--tint:#e2f5f4;--line:#e5d3d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a0b11;--ink:#fbeef1;--soft:#d3aeb8;--red:#7a1231;--redt:#ff9db4;--teal:#4fd3d1;--tint:#10302f;--line:#4a2632}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a0b11;--ink:#fbeef1;--soft:#d3aeb8;--red:#7a1231;--redt:#ff9db4;--teal:#4fd3d1;--tint:#10302f;--line:#4a2632}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+[dir=rtl]{font-family:Amiri,'Noto Naskh Arabic',Figtree,serif;font-size:var(--ar,20px);line-height:1.85}
+h1,h2,h3{line-height:1.15;margin:0}p{margin:0 0 .7em}a{color:var(--teal)}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.w{max-width:900px;margin:auto;padding:0 16px}
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.top svg{position:absolute;inset:0;width:100%;height:100%;opacity:.28}
+.top .w{position:relative;padding-top:26px;padding-bottom:22px}
+.top h1{font-size:clamp(32px,8vw,48px);font-weight:800}.top p{margin:8px 0 0;max-width:34em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;padding:0 8px}nav a{flex:1;text-align:center;padding:12px 2px;color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a.on{color:var(--redt);border-color:var(--redt)}
+main.w{padding-top:22px;padding-bottom:60px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.btn.o{background:none;color:var(--redt);box-shadow:inset 0 0 0 2px var(--redt)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pp{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.pp b.n{font-size:46px;line-height:1;font-weight:800;color:var(--redt);grid-row:span 3}
+.pp h2{font-size:21px}.pp [dir=rtl]{font-size:18px;line-height:1.6;color:var(--soft);text-align:right}
+details.q{border-bottom:1px solid var(--line)}
+details.q summary{list-style:none;cursor:pointer;padding:13px 0;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start}
+summary::-webkit-details-marker{display:none}
+.no{font-weight:700;color:var(--redt);font-family:Figtree,sans-serif;font-size:17px;line-height:37px;text-align:center}
+.mk{font:600 13px/24px Figtree,sans-serif;background:var(--tint);color:var(--teal);padding:0 8px;border-radius:4px;margin-top:7px;white-space:nowrap}
+.ans{padding:4px 0 18px}.v{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;color:var(--redt);font-weight:700;margin:.2em 0 .7em}
+.pts{background:var(--tint);border-radius:8px;padding:12px 16px;margin-top:6px}.pts h3{font-size:18px;color:var(--teal);margin-bottom:4px}
+.pts ul{margin:0;padding-inline-start:22px}.pts label{display:flex;gap:10px;padding:5px 0;cursor:pointer;line-height:1.6}
+.pts input{width:22px;height:22px;flex:none;margin-top:6px;accent-color:var(--teal)}
+.mod{font-size:14px;color:var(--soft)}
+.clock{position:sticky;top:51px;background:var(--red);color:#fff;z-index:4;padding:10px 0}.clock .w{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clock b{font-size:28px;font-variant-numeric:tabular-nums}.clock .btn{background:#fff;color:#8e1538}
+textarea{width:100%;min-height:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;margin-bottom:12px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:2px 10px;padding:6px 0}.mb .bar{grid-column:1/-1}.mb span:last-child{text-align:left;direction:ltr;font:600 14px/34px Figtree,sans-serif}
+.big{font-size:64px;font-weight:800;line-height:1;color:var(--redt)}
+.g h2{font-size:26px;margin:34px 0 10px}.g h2:first-child{margin-top:0}.g li{margin-bottom:8px}.g ul,.g ol{padding-inline-start:22px;margin:0 0 .7em}
+.src{padding:14px 0;border-bottom:1px solid var(--line)}.src h3{font-size:18px;margin-bottom:4px}.src p{margin-bottom:6px}
+.tag{font-size:13px;font-weight:700;color:var(--teal)}.tag.no2{color:var(--redt)}
+.ty{padding:12px 0;border-bottom:1px solid var(--line)}.ty h3{font-size:18px}.ty p{margin:2px 0}
+.warn{background:var(--tint);padding:14px 16px;border-radius:8px}
+.top .btn{background:#fff;color:#8e1538;margin-top:14px}
+#upd:not(:empty){background:var(--teal);color:var(--bg);padding:10px 0}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}#upd .btn{background:var(--bg);color:var(--teal);flex:none}
+.set{padding:18px 0;border-bottom:1px solid var(--line)}.set h2{font-size:20px;margin-bottom:6px}.set p{margin-bottom:10px}
+.seg{display:flex;border:2px solid var(--redt);border-radius:6px;overflow:hidden;max-width:420px}.seg button{flex:1;background:none;border:0;font-weight:600;padding:6px}.seg button.on{background:var(--red);color:#fff}
+.tg{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.tg input{width:24px;height:24px;accent-color:var(--teal);flex:none}
+</style></head><body>
+<header class="top"><svg aria-hidden="true"><defs><pattern id="z" width="72" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="#6fe0dc" stroke-width="1.6"><path d="M36 8l8 9h11v11l9 8-9 8v11H44l-8 9-8-9H17V44l-9-8 9-8V17h11z"/><path d="M36 22l10 4 4 10-4 10-10 4-10-4-4-10 4-10zM0 0l17 17M72 0L55 17M0 72l17-17M72 72L55 55"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
+<div class="w"><h1>Arabic Professor Prep</h1><p>Five full model papers for the Kerala PSC Assistant Professor in Arabic descriptive exam. 100 marks, 2 hours, answers in Arabic.</p><button class="btn" id="shr" hidden>Share app</button></div></header><div id="upd" role="status"></div>
+<nav><div class="w" id="nav"></div></nav><div id="clock"></div>
+<main class="w" id="app"></main>
+<script>
+{
+const D=/*DATA*/;const M=['','النحو والصرف','العالم العربي المعاصر','الأدب العربي القديم','الأدب العربي في الهند','البلاغة والعروض وعلم اللغة','النقد الأدبي','القصة والرواية والمسرحية','الشعر العربي الحديث','تاريخ الصحافة والسينما العربية','تاريخ العرب'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={ex:{},done:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem('apa1')||'{}'))}catch(e){}
+S.set=Object.assign({theme:'auto',size:20,auto:true},S.set);
+const UI=/*UI*/,N=window.Native,BASE='/*BASE*/';let msg='',busy=0,ready=null;
+const save=()=>{try{localStorage.setItem('apa1',JSON.stringify(S))}catch(e){}};
+const vs=l=>{const a=l.split(' / ');return a.length==2&&l.length<130&&!l.includes(':')};
+const para=t=>t.split('\n').map(l=>vs(l)?`<div class="v">${l.split(' / ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:`<p>${esc(l)}</p>`).join('');
+const pts=q=>`<div class="pts"><h3>نقاط الإجابة العالية الدرجة</h3><ul>${q.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+const Q=(q,no,sub)=>`<details class="q" dir="rtl"><summary><span class="no">${no}</span><span>${para(q.q).replace(/<p>/g,'<div>').replace(/<\/p>/g,'</div>')}${sub?`<div class="mod">${sub}</div>`:''}</span><span class="mk" dir="ltr">${q.k} marks</span></summary><div class="ans">${para(q.a)}${pts(q)}</div></details>`;
+const fmt=s=>[s/3600|0,(s%3600)/60|0,s%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':');
+let tick;
+const V={
+papers(){return D.map((P,i)=>{const d=S.done.filter(x=>x.p==i+1).pop(),e=S.ex[i+1];return `<section class="pp"><b class="n">${i+1}</b><h2>Model paper ${i+1}</h2><div dir="rtl" title="8-mark topics">أسئلة الثماني درجات: ${P.filter(q=>q.k==8).map(q=>M[q.m]).join('، ')}</div><div class="row"><a class="btn" href="#exam-${i+1}">${e?'Resume exam':'Start 2-hour exam'}</a><a class="btn o" href="#paper-${i+1}">Read with answers</a>${d?`<b>Last score ${d.t}/100</b>`:''}</div></section>`}).join('')+`<p class="mod" style="margin-top:18px">These papers were written for practice. They are not Kerala PSC papers and do not predict its questions. For the real papers, open Official.</p>`},
+paper(n){return `<h2 style="font-size:28px">Model paper ${n}</h2><p>Tap a question to see the model answer. 20 questions, 100 marks.</p><div class="row" style="margin-bottom:10px"><button class="btn o" id="all">Open all answers</button><a class="btn" href="#exam-${n}">Take as exam</a></div>`+D[n-1].map((q,i)=>Q(q,i+1,M[q.m])).join('')},
+modules(){return `<p>All 100 questions sorted by syllabus module. Study a module here, then test yourself with a full paper.</p>`+M.slice(1).map((m,i)=>`<details class="q"><summary><span class="no">${i+1}</span><span dir="rtl"><b>${m}</b></span><span class="mk">10 questions</span></summary><div class="ans">${D.flatMap((P,p)=>P.filter(q=>q.m==i+1).map(q=>Q(q,'•','النموذج '+(p+1)))).join('')}</div></details>`).join('')},
+exam(n){let e=S.ex[n];if(!e)return `<h2 style="font-size:28px">Model paper ${n}: exam</h2><p>The clock runs for 2 hours, even if you close the app. Write on paper as in the real answer booklet, or type in the boxes.</p><ul><li>3-mark questions: about 3½ minutes each</li><li>5-mark questions: about 6 minutes each</li><li>8-mark questions: about 9 minutes each</li></ul><p>At the end you mark yourself against the scoring points.</p><button class="btn" id="go">Start the clock</button>`;
+ if(e.end)return `<h2 style="font-size:28px">Mark your paper ${n}</h2><p>Tick each point that your answer really covered. The marks add up by themselves.</p><div class="row" style="margin:10px 0"><span class="big" id="tot"></span><b>out of 100</b></div>`+D[n-1].map((q,i)=>`<section dir="rtl" style="border-bottom:1px solid var(--line);padding:14px 0"><p><b>${i+1}. ${esc(q.q).replace(/\n/g,'<br>')}</b> <span class="mk" dir="ltr" id="m${i}"></span></p>${e.a[i]?`<p class="mod">إجابتك: ${esc(e.a[i]).replace(/\n/g,'<br>')}</p>`:''}<div class="pts">${q.p.map((x,j)=>`<label><input type="checkbox" data-i="${i}" data-j="${j}" ${(e.t[i]||[]).includes(j)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div><details><summary style="cursor:pointer;color:var(--teal);padding:10px 0"><b>الإجابة النموذجية</b></summary>${para(q.a)}</details></section>`).join('')+`<h3 style="margin:24px 0 8px;font-size:22px">Marks by module</h3><div dir="rtl" id="mods"></div><button class="btn" id="fin" style="margin-top:16px">Save score and finish</button>`;
+ return `<p>Model paper ${n}. Answer all questions. Medium: Arabic.</p>`+D[n-1].map((q,i)=>`<section dir="rtl"><p><b>${i+1}. ${esc(q.q).replace(/\n/g,'<br>')}</b> <span class="mk" dir="ltr">${q.k} marks</span></p><textarea id="a${i}" aria-label="Answer ${i+1}" placeholder="اكتب هنا أو على الورق">${esc(e.a[i]||'')}</textarea></section>`).join('')+`<button class="btn" id="stop">Finish and mark</button>`},
+settings(){const s=S.set,seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${s[k]==v?'on':''}" aria-pressed="${s[k]==v}">${t}</button>`).join('')}</div>`;return `
+<section class="set"><h2>Update</h2><p>You have version ${UI}. ${N?'Updating keeps your scores and typed answers. You never need to uninstall.':'This web version updates by itself whenever you open it.'}</p>${N?`<button class="btn" id="up">${ready?'Update now':'Check for updates'}</button><p id="um" role="status" style="margin-top:10px"></p><label class="tg"><input type="checkbox" id="au" ${s.auto?'checked':''}><span>Look for updates when the app opens</span></label>`:''}</section>
+<section class="set"><h2>Share</h2>${N?`<p>Send the app itself on WhatsApp or any other app. It works without internet.</p><div class="row"><button class="btn" id="sf">Share app file</button><button class="btn o" id="sl">Share download link</button></div>`:'<p>Use the Share button at the top of the page to let someone else open this app.</p>'}</section>
+<section class="set"><h2>Theme</h2>${seg('theme',[['auto','Phone setting'],['light','Light'],['dark','Dark']])}</section>
+<section class="set"><h2>Arabic text size</h2>${seg('size',[[18,'Small'],[20,'Normal'],[24,'Large'],[28,'Largest']])}<p dir="rtl" style="margin-top:12px">البلاغة مطابقة الكلام لمقتضى الحال مع فصاحته.</p></section>
+<section class="set"><h2>Scores</h2>${S.done.length?`<ul>${S.done.slice(-10).reverse().map(x=>`<li>Paper ${+x.p}: <b>${+x.t}/100</b>, ${esc(x.d)}</li>`).join('')}</ul>`:'<p>No finished exams yet.</p>'}<button class="btn o" id="rs">Erase scores and answers</button></section>`},
+official(){return /*GUIDE*/``}
+};
+const sc=(q,t)=>Math.round(q.k*(t||[]).length/q.p.length*2)/2;
+function marks(n){const e=S.ex[n],by={};let t=0;D[n-1].forEach((q,i)=>{const s=sc(q,e.t[i]);t+=s;(by[q.m]=by[q.m]||[0,0])[0]+=s;by[q.m][1]+=q.k;$('m'+i).textContent=s+' / '+q.k});$('tot').textContent=t;$('mods').innerHTML=Object.keys(by).map(m=>`<div class="mb"><span>${M[m]}</span><span>${by[m][0]} / ${by[m][1]}</span><div class="bar"><i style="width:${by[m][0]/by[m][1]*100}%"></i></div></div>`).join('');return t}
+function look(){const t=S.set.theme,R=document.documentElement;if(t!='auto')R.dataset.theme=t;else if(N)R.dataset.theme=N.night()?'dark':'light';R.style.setProperty('--ar',S.set.size+'px')}
+function banner(){$('upd').innerHTML=ready?`<div class="w"><span>${busy?esc(msg):'A new version is ready.'}</span>${busy?'':'<button class="btn" id="ub">Update</button>'}</div>`:'';if($('ub'))$('ub').onclick=doUp;if($('um'))$('um').textContent=msg;if($('up')){$('up').disabled=!!busy;$('up').textContent=ready?'Update now':'Check for updates'}}
+function doUp(){if(busy)return;busy=1;msg=ready?'Downloading the update...':'Checking...';banner();ready?N.update(UI):N.check(UI)}
+window.onNative=(k,t)=>{busy=k=='progress'?1:0;if(k=='new')ready=t||1;if(k=='latest')ready=null;msg=k=='new'?'A new version is ready.':t;banner()};
+function draw(keep){clearInterval(tick);$('clock').innerHTML='';const h=location.hash.slice(1)||'papers',[v,x]=h.split('-');let n=+x;const k=V[v]?v:'papers';if((k=='paper'||k=='exam')&&!(n>=1&&n<=5))n=1;
+ $('nav').innerHTML=[['papers','Papers'],['modules','Modules'],['official','Official'],['settings','Settings']].map(([a,b])=>`<a href="#${a}" class="${a==k||(a=='papers'&&(k=='paper'||k=='exam'))?'on':''}">${b}</a>`).join('');
+ $('app').innerHTML=V[k](n);banner();if(!keep)scrollTo(0,0);
+ if(k=='paper')$('all').onclick=b=>{const d=[...document.querySelectorAll('details.q')],o=!d[0].open;d.forEach(e=>e.open=o);b.target.textContent=o?'Close all answers':'Open all answers'};
+ if(k=='settings'){const on=(i,f)=>{if($(i))$(i).onclick=f};
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.set[b.dataset.k]=b.dataset.k=='size'?+b.dataset.v:b.dataset.v;save();if(S.set.theme=='auto'&&!N)delete document.documentElement.dataset.theme;look();draw(1)});
+  on('up',doUp);on('sf',()=>N.shareApk());on('sl',()=>N.shareText('Arabic Professor Prep: model papers for the Kerala PSC Assistant Professor in Arabic exam. Android app: '+BASE+'ArabicProfessorPrep.apk'));
+  if($('au'))$('au').onchange=e=>{S.set.auto=e.target.checked;save()};
+  let sure=0;on('rs',e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';return}S.ex={};S.done=[];save();draw(1)})}
+ if(k=='exam'){const e=S.ex[n];
+  if(!e)$('go').onclick=()=>{S.ex[n]={s:Date.now(),a:{},t:{}};save();draw()};
+  else if(!e.end){const end=()=>{e.end=1;save();draw()};
+   $('clock').innerHTML=`<div class="clock"><div class="w"><b id="t"></b><button class="btn" id="st2">Finish</button></div></div>`;
+   const f=()=>{const r=7200-((Date.now()-e.s)/1000|0);if(r<=0)return end();$('t').textContent=fmt(r)};f();if(!e.end)tick=setInterval(f,1000);
+   if(!e.end){$('st2').onclick=$('stop').onclick=end;document.querySelectorAll('textarea').forEach((a,i)=>a.oninput=()=>{e.a[i]=a.value;save()})}
+  }else{marks(n);document.querySelectorAll('.pts input').forEach(c=>c.onchange=()=>{const i=c.dataset.i,j=+c.dataset.j,s=new Set(e.t[i]||[]);c.checked?s.add(j):s.delete(j);e.t[i]=[...s];save();marks(n)});
+   $('fin').onclick=()=>{S.done.push({p:n,t:marks(n),d:new Date().toDateString()});delete S.ex[n];save();location.hash='papers'}}}}
+look();addEventListener('hashchange',()=>draw());draw();
+if(N){$('shr').hidden=false;$('shr').onclick=()=>N.shareApk();N.ok();if(S.set.auto)N.check(UI)}
+}
+</script></body></html>
