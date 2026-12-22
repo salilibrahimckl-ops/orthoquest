@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds and signs the APK and the update files. Usage: mk.sh
 set -e; cd /home/claude/apk1; unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
-J=/usr/lib/android-sdk/platforms/android-23/android.jar; cp ../app/index.html assets/
+J=/usr/lib/android-sdk/platforms/android-23/android.jar; cp ../app/index.html assets/; mkdir -p assets/lib; cp ../app/lib/*.js assets/lib/
 /usr/lib/jvm/java-8-openjdk-amd64/bin/javac -nowarn -source 7 -target 7 -bootclasspath $J -d obj src/in/arabicprep/app/*.java
 dalvik-exchange --dex --min-sdk-version=24 --output=classes.dex obj
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -0 arsc -F u.apk; aapt add u.apk classes.dex >/dev/null; zipalign -f 4 u.apk al.apk

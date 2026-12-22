@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.arabicprep.app" android:versionCode="2" android:versionName="2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.arabicprep.app" android:versionCode="3" android:versionName="3">
 <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
 <uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-<application android:label="Arabic Professor Prep" android:icon="@drawable/icon" android:theme="@style/T" android:allowBackup="true">
+<application android:label="Arabic Professor Prep" android:icon="@drawable/icon" android:theme="@style/T" android:allowBackup="true" android:largeHeap="true">
 <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:windowSoftInputMode="adjustResize">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity><provider android:name=".Files" android:authorities="in.arabicprep.app.files" android:exported="false" android:grantUriPermissions="true"/></application></manifest>
