@@ -1865,188 +1865,9 @@
   "ai20261101_093"
  ],
  "pending": [],
- "pendingFlags": [
-  {
-   "id": "cai20261120_w01_135",
-   "q": "Enneking stage of a low-grade sarcoma in the femoral triangle:",
-   "key": "IB",
-   "sug": "IA",
-   "second": "IA",
-   "issue": "The explanation states the femoral triangle is extracompartmental (IB), but the marked answer is C (IA). There is a clear internal contradiction between the marked answer and the provided explanation.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076624375
-  },
-  {
-   "id": "cai20261120_w01_136",
-   "q": "Enneking stage of a high-grade osteosarcoma confined to the medullary canal, no metastases?",
-   "key": "IIA",
-   "sug": "IIB",
-   "second": "IIB",
-   "issue": "Marked answer B (IIA) is incorrect; the correct answer is A (IA).",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076728864
-  },
-  {
-   "id": "cai20261120_w01_138",
-   "q": "A high-grade osteosarcoma with a skip lesion in the same bone and no metastasis is AJCC 8th edition stage:",
-   "key": "III",
-   "sug": null,
-   "second": "III",
-   "issue": "Marked answer A (III) is correct; no error in the question, options, or explanation.",
-   "strong": false,
-   "day": "2026-12-24",
-   "t": 1798076728864
-  },
-  {
-   "id": "cai20261120_w01_141",
-   "q": "A soft-tissue sarcoma with FNCLCC scores of differentiation 2, mitoses 2 and necrosis 1 is:",
-   "key": "Grade 2",
-   "sug": "Grade 1",
-   "second": "Grade 3",
-   "issue": "Marked answer A (Grade 2) is incorrect; the correct answer is B (Grade 1).",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076728864
-  },
-  {
-   "id": "cai20261120_w01_143",
-   "q": "Huvos grade of osteosarcoma with 95% necrosis after chemotherapy:",
-   "key": "Grade III",
-   "sug": "Grade IV",
-   "second": "Grade II",
-   "issue": "Marked answer D (Grade III) is incorrect; the correct answer is C (Grade II).",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076728864
-  },
-  {
-   "id": "cai20261120_w15_003",
-   "q": "Tibialis posterior tendinosis in PCFD typically lies:",
-   "key": "Behind and distal to malleolus",
-   "sug": "At the navicular insertion",
-   "second": "At the navicular insertion",
-   "issue": "Marked answer 'D' is anatomically inaccurate; the navicular tuberosity is the primary insertion, but the explanation correctly identifies the watershed zone.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076881929
-  },
-  {
-   "id": "cai20261120_w15_004",
-   "q": "Principal antagonist of tibialis posterior in adult acquired flatfoot:",
-   "key": "Peroneus brevis",
-   "sug": "Flexor hallucis longus",
-   "second": "Extensor digitorum longus",
-   "issue": "Marked answer 'D' (peroneus brevis) is incorrect; peroneus tertius is the principal antagonist.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076881929
-  },
-  {
-   "id": "cai20261120_w15_005",
-   "q": "Spring ligament band whose failure matters most in progressive collapsing foot deformity:",
-   "key": "Superomedial band",
-   "sug": null,
-   "second": "Superomedial band",
-   "issue": "Marked answer 'D' (superomedial band) misidentifies the critical structure; the explanation references the spring ligament complex correctly but names the wrong band.",
-   "strong": false,
-   "day": "2026-12-24",
-   "t": 1798076881929
-  },
-  {
-   "id": "cai20261120_w15_009",
-   "q": "Late lateral hindfoot pain below the fibula in progressive collapsing flatfoot is due to:",
-   "key": "Subfibular impingement",
-   "sug": "ATFL tear",
-   "second": "ATFL tear",
-   "issue": "Marked answer 'C' (subfibular impingement) is listed but explanation describes sinus tarsi impingement as the precursor; the answer-issue mismatch needs clarity.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076881929
-  },
-  {
-   "id": "cai20261120_w15_010",
-   "q": "Measurement decreased on weight-bearing lateral radiograph in adult flatfoot:",
-   "key": "Calcaneal pitch",
-   "sug": "Lateral talocalcaneal angle",
-   "second": "Lateral talocalcaneal angle",
-   "issue": "Marked answer A is incorrect; calcaneal pitch decreases in adult flatfoot. The explanation states it falls, but marks it as the correct answer, which contradicts the stated change.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076984872
-  },
-  {
-   "id": "cai20261120_w15_016",
-   "q": "Residual fixed forefoot supination with a stable first TMT after flatfoot correction. Procedure?",
-   "key": "Cotton osteotomy",
-   "sug": "Lapidus fusion",
-   "second": "Lapidus fusion",
-   "issue": "Marked answer D is incorrect; Cotton osteotomy corrects forefoot varus, not residual fixed forefoot supination after flatfoot correction. The explanation acknowledges Cotton corrects forefoot varus but still marks it as the answer for supination, creating an internal contradiction.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798076984872
-  },
-  {
-   "id": "cai20261120_w15_033",
-   "q": "Subtalar arthroereisis is mainly used in:",
-   "key": "Paediatric flexible flatfoot",
-   "sug": null,
-   "second": "Paediatric flexible flatfoot",
-   "issue": "Implies solely paediatric use; indicated in adults too",
-   "strong": false,
-   "day": "2026-12-24",
-   "t": 1798077194923
-  },
-  {
-   "id": "cai20261120_w15_043",
-   "q": "In CMT with flexible cavovarus and foot drop, tibialis posterior is grade 5. The transfer to restore dorsiflexion is:",
-   "key": "Tibialis posterior via IOM",
-   "sug": null,
-   "second": "Tibialis posterior via IOM",
-   "issue": "Tibialis posterior transfer restores plantarflexion, not dorsiflexion, and risks new varus deformity.",
-   "strong": false,
-   "day": "2026-12-24",
-   "t": 1798077398674
-  },
-  {
-   "id": "cai20261120_w15_044",
-   "q": "The tendon transfer for flexible claw toes is the:",
-   "key": "Girdlestone–Taylor",
-   "sug": "Hibbs transfer",
-   "second": "Hibbs transfer",
-   "issue": "Hibbs transfer corrects claw toes; Jones is for hallux valgus.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798077398674
-  },
-  {
-   "id": "cai20261120_w10_001",
-   "q": "Lever class of the hip abductors in single-leg stance?",
-   "key": "First class",
-   "sug": "Third class",
-   "second": "Third class",
-   "issue": "Hip abductors are a third-class lever, not first-class.",
-   "strong": true,
-   "day": "2026-12-24",
-   "t": 1798077398674
-  }
- ],
+ "pendingFlags": [],
  "updated": "2026-12-24T06:14:50.147Z",
  "reviewLog": [
-  {
-   "at": "2026-11-24T18:19:43.283Z",
-   "by": "Claude",
-   "kept": 0,
-   "fixed": 0,
-   "rejected": 0,
-   "written": 12,
-   "flagsFixed": 0,
-   "flagsConfirmed": 0,
-   "flagsDiscarded": 0,
-   "remaining": 0,
-   "remainingFlags": 0
-  },
   {
    "at": "2026-11-24T18:22:30.434Z",
    "by": "Claude",
@@ -5933,6 +5754,19 @@
    "flagsDiscarded": 25,
    "remaining": 0,
    "remainingFlags": 15
+  },
+  {
+   "at": "2026-12-24T08:17:19.671Z",
+   "by": "Claude",
+   "kept": 0,
+   "fixed": 0,
+   "rejected": 0,
+   "written": 45,
+   "flagsFixed": 0,
+   "flagsConfirmed": 0,
+   "flagsDiscarded": 15,
+   "remaining": 0,
+   "remainingFlags": 0
   }
  ]
 }
