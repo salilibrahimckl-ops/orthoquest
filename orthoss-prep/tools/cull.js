@@ -21,7 +21,7 @@ const ov = (q) => { const v = mine.overrides[q.id]; if (!v) return q; q = Object
 const bankQ = bank.map((r, i) => ov({ id: 'b' + (i + 1), topic: TOPICS[r[0]], q: r[2], o: r[3].slice(), a: r[4], e: r[5], set: r[7] || '', exam: '' }));
 const isPyq = q => /^(fnb|inimock)/.test(q.set || '') || q.pyq || q.src === 'Recall PYQ' || q.kind === 'PYQ-based';
 const live = () => bankQ.concat(mine.items.map(ov)).filter(q => !del.has(q.id));
-const pool = () => live().filter(q => !isPyq(q) && !q.img);
+const pool = () => live().filter(q => !isPyq(q) && !q.img && !q.ref); // PYQ-based, PYQ-linked (ref) and image questions are never culled
 // higher = more likely low-yield, reviewed first
 const RISK = [[/\btrial\b|\bstudy\b|\bRCT\b|registry/i, 4], [/\b[A-Z0-9]{2,}[0-9][A-Z0-9]*\b.*(fusion|mutation|gene|amplification)|\b(fusion|mutation|gene|translocation)\b/i, 3],
   [/immunostain|immunohisto|marker\b/i, 2], [/named after|credited to|introduced by|first described|war\b|history/i, 4],
