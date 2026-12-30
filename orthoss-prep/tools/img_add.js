@@ -26,6 +26,7 @@ batch.forEach((x, i) => {
   if (!x.e || x.e.length < 20) return errs.push(w + ' explanation too short');
   const exam = x.exam === 'Kerala PSC' ? 'Kerala PSC' : 'FET';
   const it = { id: tag + String(++n).padStart(3, '0'), topic: x.topic, kind: 'Image', q: x.q.trim(), o: x.o.map(o => o.trim()), a: +x.a, e: x.e.trim(), src: 'Exam-style', exam, year: '', img: x.img, credit: x.credit, fresh: true, proofed: true, reviewed: 'Claude' };
+  if (x.ref) it.ref = String(x.ref);
   if (exam === 'FET') it.model = 'fet';
   mine.items.push(it); credits[x.img] = { credit: x.credit, source: x.source, license: x.license }; added++;
 });

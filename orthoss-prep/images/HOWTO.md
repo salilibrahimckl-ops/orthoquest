@@ -1,5 +1,11 @@
 # Adding image questions (X-rays, clinical photos)
 
+PRIORITY (Salil, 30 Dec 2026): picture versions of past-paper imaging questions first.
+Run `node tools/pyq_models.js prep 20 img` - it lists FNB imaging PYQs that have no picture model yet. For each, find a
+Commons image showing that finding (TARGETS below help), and write a FET question that needs the image, testing the same
+topic as the PYQ. Add "ref":"<PYQ id>" to the batch entry (img_add.js keeps it). Only after those are covered, use the
+general TARGETS. The FET mock already serves about 12% image questions.
+
 1. `python3 tools/img_pick.py 2 <Commons categories...>` (see TARGETS below; pick categories not yet well covered —
    check which `cat` values are already in images/CREDITS.json via the source files).
 2. `python3 tools/img_sheet.py`, then LOOK at every sheet (Read tool on /tmp/imgdl/sheet_NN.jpg). Use only images that clearly
