@@ -1,6 +1,7 @@
 // Low-yield cull (Salil, 30 Dec 2026): retire questions that are biased or unlikely in FET / Kerala PSC,
 // and keep the bank focused on PYQs, their model questions and exam-style questions.
-//   node cull.js status
+//   Salil (30 Dec 2026): keep the live bank at about 20,000 - every new question replaces a low-yield, unlikely or repeated one.
+//   node cull.js status        -> also says how many to retire to get back to the 20,000 cap
 //   node cull.js neet [apply]   -> hide the general NEET-SS-era built-in bank questions (keeps FNB recall + INI mock sets)
 //   node cull.js prep [N]       -> writes ../review/cull.md with the N riskiest not-yet-reviewed questions (default 150)
 //   node cull.js apply          -> reads ../review/cull.json {"drop":[{"id","reason"}]}; every question in the last
@@ -31,6 +32,7 @@ const hide = (id) => { mine.items = mine.items.filter(q => q.id !== id); if (!de
 const cmd = process.argv[2] || 'status';
 if (cmd === 'status') {
   const p = pool(); console.log(`live questions ${live().length}; cull pool ${p.length}; reviewed ${Object.keys(st.reviewed).length}; dropped ${Object.keys(st.dropped).length}; not yet reviewed ${p.filter(q => !st.reviewed[q.id]).length}; NEET-era built-in hidden ${st.neet}`);
+  const n = live().length, CAP = 20000; console.log(n > CAP ? `OVER CAP: ${n} live, retire at least ${n - CAP} (node dupes.js list 0.35, then cull.js prep/apply)` : `within cap: ${n} live (cap ${CAP})`);
 } else if (cmd === 'neet') {
   const ids = bankQ.filter(q => !/^(fnb|inimock)/.test(q.set) && !del.has(q.id)).map(q => q.id);
   console.log(ids.length + ' general NEET-SS-era built-in questions still live');
