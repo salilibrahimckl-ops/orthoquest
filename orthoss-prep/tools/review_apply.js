@@ -37,7 +37,7 @@ const byDraft = new Map(drafts.pending.map(q => [q.id, q]));
 (dec.drafts || []).forEach((d, i) => { const w = 'drafts[' + i + '] ' + d.id; if (!byDraft.has(d.id)) return errs.push(w + ': not a pending draft');
   if (d.action === 'fix') checkQ(d, w); else if (d.action === 'keep') checkQ(byDraft.get(d.id), w + ' (as drafted; use fix instead)');
   else if (d.action !== 'reject') errs.push(w + ': action must be keep, fix or reject') });
-(dec.written || []).forEach((x, i) => { checkQ(x, 'written[' + i + ']'); if (!x.topic) errs.push('written[' + i + ']: topic required') });
+(dec.written || []).forEach((x, i) => { checkQ(x, 'written[' + i + ']'); if (!x.topic) errs.push('written[' + i + ']: topic required'); if (x.ref && !(/^b\d+$/.test(x.ref) ? bank[+x.ref.slice(1) - 1] : mine.items.some(q => q.id === x.ref && q.pyq))) errs.push('written[' + i + ']: ref ' + x.ref + ' is not a PYQ') });
 (dec.flags || []).forEach((f, i) => { const w = 'flags[' + i + '] ' + f.id;
   if (f.action === 'fix') checkQ(f, w); else if (!['discard', 'confirm', 'delete'].includes(f.action)) errs.push(w + ': action must be discard, confirm, fix or delete');
   if ((f.action === 'fix' || f.action === 'delete') && !mine.items.some(q => q.id === f.id)) errs.push(w + ': fix/delete only for added questions; use confirm for b-ids');
@@ -58,7 +58,7 @@ for (const d of dec.drafts || []) { const q = byDraft.get(d.id);
   if (d.action === 'reject') { rejected++; status[d.id] = { status: 'rejected', reason: d.reason || '' }; continue }
   const it = item(d.action === 'fix' ? d : q, q.topic, q.exam); mine.items.push(it); d.action === 'fix' ? fixed++ : kept++;
   status[d.id] = { status: d.action === 'fix' ? 'fixed' : 'kept', pub: it.id } }
-for (const x of dec.written || []) { const it = item(x, x.topic, x.exam === "Kerala PSC" ? "Kerala PSC" : "FET"); if (it.exam === "FET") it.model = "fet"; mine.items.push(it); written++ }
+for (const x of dec.written || []) { const it = item(x, x.topic, x.exam === "Kerala PSC" ? "Kerala PSC" : "FET"); if (it.exam === "FET") it.model = "fet"; if (x.ref) { it.ref = String(x.ref); it.kind = 'PYQ model' } mine.items.push(it); written++ }
 let fFixed = 0, fConf = 0, fDisc = 0; const t = Date.now();
 for (const f of dec.flags || []) {
   if (f.action === 'discard') { fDisc++; continue }
