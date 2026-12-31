@@ -1,1 +1,1 @@
-{"v": 49, "name": "4.18", "date": "2026-12-31", "news": "X-ray and photo questions: if an image can't load on your network, the app now fetches it another way, with a retry button"}
+{"v": 50, "name": "4.19", "date": "2026-12-31", "news": "Image questions: pictures blocked or stalled on your network now switch to another route after a few seconds, with a retry button if every route fails"}
