@@ -1865,34 +1865,9 @@
   "ai20261101_093"
  ],
  "pending": [],
- "pendingFlags": [
-  {
-   "id": "cai20261120_w06_018",
-   "q": "Irreparable cuff tear, early arthropathy, good active elevation and intact coracoacromial arch. Alternative to reverse TSA:",
-   "key": "CTA hemiarthroplasty",
-   "sug": null,
-   "second": "CTA hemiarthroplasty",
-   "issue": "The marked answer (C) is incorrect. The explanation states \"A cuff-tear arthropathy head suits preserved elevation\" but the marked option is \"CTA hemiarthroplasty,\" which is not the standard designation for this scenario. The correct alternative is typically an Anatomic TSA or hemiarthroplasty with ",
-   "strong": false,
-   "day": "2026-12-31",
-   "t": 1798685406491
-  }
- ],
+ "pendingFlags": [],
  "updated": "2026-12-31T06:24:00.515Z",
  "reviewLog": [
-  {
-   "at": "2026-12-12T13:25:53.792Z",
-   "by": "Claude",
-   "kept": 0,
-   "fixed": 0,
-   "rejected": 0,
-   "written": 12,
-   "flagsFixed": 0,
-   "flagsConfirmed": 0,
-   "flagsDiscarded": 0,
-   "remaining": 0,
-   "remainingFlags": 0
-  },
   {
    "at": "2026-12-12T13:27:29.718Z",
    "by": "Claude",
@@ -5779,6 +5754,19 @@
    "flagsDiscarded": 0,
    "remaining": 0,
    "remainingFlags": 1
+  },
+  {
+   "at": "2026-12-31T13:13:47.363Z",
+   "by": "Claude",
+   "kept": 0,
+   "fixed": 0,
+   "rejected": 0,
+   "written": 1,
+   "flagsFixed": 0,
+   "flagsConfirmed": 0,
+   "flagsDiscarded": 1,
+   "remaining": 0,
+   "remainingFlags": 0
   }
  ]
 }
