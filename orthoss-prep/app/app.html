@@ -1,6 +1,6 @@
 <script>
 /* Live update loader: runs a newer app version downloaded with the Update button; falls back to this built-in version if it ever fails to start. */
-window.__APPV=48;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
+window.__APPV=49;(function(){try{var L=localStorage,v=+L.getItem("orthoss_app_v")||0,k=String(v);
   if(v>window.__APPV&&L.getItem("orthoss_app_bad")!==k){var h=L.getItem("orthoss_app_html");
     if(h&&h.indexOf("orthoss-app-ok")>0){if(L.getItem("orthoss_app_try")===k&&L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);return}
       L.setItem("orthoss_app_try",k);setTimeout(function(){try{if(L.getItem("orthoss_app_ok")!==k){L.setItem("orthoss_app_bad",k);location.reload()}}catch(e){}},8000);document.write(h+'<plaintext style="display:none">')}}}catch(e){}})();
@@ -195,7 +195,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--accent-soft);border-ra
   <header class="top">
     <div class="brandwrap"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="5.6" cy="15.6" r="2.6"/><circle cx="8.4" cy="18.4" r="2.6"/><circle cx="15.6" cy="5.6" r="2.6"/><circle cx="18.4" cy="8.4" r="2.6"/></g><path d="M7.5 16.5 16.5 7.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div class="brand">Ortho pre<span>SS</span>aleel</div></div>
-    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.17</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="exams">FET · Kerala PSC · INI-SS <span class="small muted" style="font-weight:400">v4.18</span></div><button type="button" id="updBtn" class="updbtn" hidden>Update<i id="updDot" hidden></i></button></div>
   </header>
   <div id="updMsg" class="msg ok" role="status" hidden style="margin:-6px 0 12px"></div>
   <main id="view" class="stack"></main>
@@ -2075,8 +2075,15 @@ function startPractice(){
 const TCOL=["#E8436A","#1C86D9","#6C3CE9","#0E9F74","#F08A00","#D63AA0","#0AA5B5","#B5651D","#5468FF","#7A9A00"];
 function tc(t){const i=TOPICS.indexOf(t);if(i>=0)return TCOL[i];let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return TCOL[h%TCOL.length]}
 /* Image questions (X-rays, clinical photos): q.img is a repo path under orthoss-prep/ (or a full https URL), q.credit its licence/attribution. */
-function qImg(q){if(!q||!q.img)return "";const u=/^https:/.test(q.img)?q.img:PDF_BASE+q.img;
-  return `<figure class="qimg" style="margin:8px 0"><img src="${esc(u)}" alt="Image for this question" loading="lazy" style="max-width:100%;max-height:52vh;border-radius:10px;background:#000;display:block;margin:auto;cursor:zoom-in" onclick="qZoom(this.src)"><figcaption class="small muted" style="text-align:center;margin-top:4px">${q.credit?esc(q.credit):""}</figcaption></figure>`}
+/* Some phone networks block raw.githubusercontent.com images, so a failed image retries via jsDelivr, then the GitHub API (as a blob), then offers a retry. */
+const IMG_ALT=["https://cdn.jsdelivr.net/gh/salilibrahimckl-ops/orthoquest@main/orthoss-prep/","api"];
+function qImgErr(el){const p=el.getAttribute("data-p");if(!p){el.alt="Image couldn't load";return}const i=+(el.getAttribute("data-i")||0);el.setAttribute("data-i",i+1);
+  if(i<IMG_ALT.length&&IMG_ALT[i]!=="api"){el.src=IMG_ALT[i]+p;return}
+  if(i<IMG_ALT.length){fetch("https://api.github.com/repos/salilibrahimckl-ops/orthoquest/contents/orthoss-prep/"+p+"?ref=main",{headers:{Accept:"application/vnd.github.raw"}}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{el.src=URL.createObjectURL(b.type?b:new Blob([b],{type:"image/jpeg"}))}).catch(()=>qImgErr(el));return}
+  const f=el.closest("figure");if(f&&!f.querySelector(".imgretry")){const b=document.createElement("button");b.type="button";b.className="imgretry";b.style.cssText="display:block;margin:8px auto;padding:10px 14px;border-radius:12px;border:1px solid #e8c98f;background:#fff7e8;font:inherit";b.textContent="Image couldn't load (check internet) - tap to retry";
+    b.onclick=()=>{b.remove();el.setAttribute("data-i","0");el.src=PDF_BASE+p+"?r="+Date.now()};f.insertBefore(b,f.querySelector("figcaption"))}}
+function qImg(q){if(!q||!q.img)return "";const ext=/^https:/.test(q.img),u=ext?q.img:PDF_BASE+q.img;
+  return `<figure class="qimg" style="margin:8px 0"><img src="${esc(u)}" data-p="${ext?"":esc(q.img)}" onerror="qImgErr(this)" alt="Image for this question" style="max-width:100%;max-height:52vh;border-radius:10px;background:#000;display:block;margin:auto;cursor:zoom-in" onclick="qZoom(this.src)"><figcaption class="small muted" style="text-align:center;margin-top:4px">${q.credit?esc(q.credit):""}</figcaption></figure>`}
 function qZoom(src){const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:flex;align-items:center;justify-content:center;overflow:auto";
   o.innerHTML=`<img src="${src}" style="max-width:none;width:180%;touch-action:pinch-zoom" alt="Enlarged image">`;o.onclick=()=>o.remove();document.body.appendChild(o)}
 function qMeta(q){return `<span class="chip tchip" style="background:${tc(q.topic)}">${esc(q.topic)}</span> <span class="chip c-none">${esc(q.kind||"Question")}</span>${q.src==="Recall PYQ"?` <span class="chip c-warn">Recall PYQ${q.exam?" · "+esc(q.exam):""}${q.year?" "+esc(q.year):""}</span>`:""}${q.fresh&&!S.ok[q.id]?` <span class="chip c-warn">New · unreviewed</span>`:""}${S.flag[q.id]?` <span class="chip c-bad">Reported</span>`:""}`}

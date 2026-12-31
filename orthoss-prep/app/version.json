@@ -1,1 +1,1 @@
-{"v": 48, "name": "4.17", "date": "2026-12-15", "news": "Faster Update button (app first, questions in the background; the big question file downloads only when it has changed); rewritten and corrected questions now reach your phone; timetable day count fixed"}
+{"v": 49, "name": "4.18", "date": "2026-12-31", "news": "X-ray and photo questions: if an image can't load on your network, the app now fetches it another way, with a retry button"}
