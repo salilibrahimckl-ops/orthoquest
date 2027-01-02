@@ -1865,276 +1865,9 @@
   "ai20261101_093"
  ],
  "pending": [],
- "pendingFlags": [
-  {
-   "id": "cai20261120_w12_048",
-   "q": "MRI sequence with long TR and short TE used for menisci and cartilage?",
-   "key": "Proton density",
-   "sug": "T2-weighted",
-   "second": "T2-weighted",
-   "issue": "The marked answer 'D' is incorrect. Proton density sequences typically use long TR and intermediate TE. Meniscal and cartilage imaging optimally uses T2-weighted sequences (long TR/long TE) which highlight fluid content and pathological change.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798855956528
-  },
-  {
-   "id": "cai20261120_w12_049",
-   "q": "On T1 MRI of an adult spine, vertebral marrow darker than the discs suggests:",
-   "key": "Marrow infiltration",
-   "sug": "Vertebral haemangioma",
-   "second": "Vertebral haemangioma",
-   "issue": "The marked answer 'D' and explanation are incorrect. On T1 MRI, normal adult vertebral marrow is fatty and brighter than discs. Modic type 2 change shows bright marrow due to fatty replacement, and haemangiomas are also bright. Darker marrow is indeed concerning for infiltration, but the question's ",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798855956528
-  },
-  {
-   "id": "cai20261120_w01_102",
-   "q": "A 3-year-old has multiple lytic long bone and skull lesions with irritability and weight loss. The most likely malignancy is:",
-   "key": "Metastatic neuroblastoma",
-   "sug": "Ewing sarcoma",
-   "second": "Ewing sarcoma",
-   "issue": "The marked answer 'B' and explanation are incorrect. A 3-year-old with multifocal lytic bone lesions, systemic symptoms (irritability, weight loss) is most consistent with Ewing sarcoma, which peaks in incidence between 10-20 years but can occur in young children. Neuroblastoma typically presents as",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798855956528
-  },
-  {
-   "id": "cai20261120_w01_104",
-   "q": "NICE NG12 advises that a child with unexplained bone pain or swelling should have:",
-   "key": "X-ray within 48 hours",
-   "sug": null,
-   "second": "X-ray within 48 hours",
-   "issue": "The marked answer 'C' and explanation overstate NICE guidance. NG12 recommends an X-ray for children with unexplained bone pain or swelling, but does not specify a 48-hour window for all cases. The urgency depends on clinical suspicion.",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798855956528
-  },
-  {
-   "id": "cai20261120_w01_107",
-   "q": "Lodwick-Madewell grade of a geographic lesion with an ill-defined margin?",
-   "key": "IC",
-   "sug": null,
-   "second": "IC",
-   "issue": "The marked answer 'B' and explanation contain ambiguity. Lodwick IA denotes a sclerotic margin, IB a well-defined margin without sclerosis, IC an ill-defined margin. A geographic lesion with an ill-defined margin corresponds to IC, not IB. The question's premise ('geographic lesion with ill-defined ",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798855956528
-  },
-  {
-   "id": "cai20261120_w01_120",
-   "q": "Fine-needle aspiration is generally adequate for?",
-   "key": "Confirming known recurrence",
-   "sug": null,
-   "second": "Confirming known recurrence",
-   "issue": "The marked answer is correct.",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798856102958
-  },
-  {
-   "id": "cai20261120_w01_123",
-   "q": "Radiological feature favouring chondrosarcoma over enchondroma:",
-   "key": "Deep endosteal scalloping",
-   "sug": "Metaphyseal location",
-   "second": "Phalangeal location",
-   "issue": "Option A (Metaphyseal location) is not listed as a feature favouring chondrosarcoma in the explanation, which focuses on diaphyseal/metaphyseal scalloping and other features. However, enchondromas are classically metaphyseal, creating ambiguity.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798856102958
-  },
-  {
-   "id": "cai20261120_w01_127",
-   "q": "Biopsy route for a suspected primary thoracolumbar vertebral body tumour:",
-   "key": "CT-guided transpedicular",
-   "sug": null,
-   "second": "CT-guided transpedicular",
-   "issue": "CT-guided transpedicular approach carries risk of fracture and non-union, and is not the standard preferred route for thoracolumbar vertebral body tumours. Percutaneous pedicle screw/hook biopsy or posterior osteoplastic biopsy are preferred. The explanation's claim that the tract can be excised wit",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798856102958
-  },
-  {
-   "id": "cai20261120_w01_134",
-   "q": "Enneking stage and treatment of an intracompartmental parosteal osteosarcoma:",
-   "key": "IA, wide excision",
-   "sug": null,
-   "second": "IA, wide excision",
-   "issue": "Misclassification: the explanation states IA, but the marking key says B which corresponds to IB. There is ambiguity as both IA (wide excision) and IB (chemotherapy + resection) are defensible depending on grade interpretation.",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798856197744
-  },
-  {
-   "id": "cai20261120_w01_135",
-   "q": "Enneking stage of a low-grade sarcoma in the femoral triangle:",
-   "key": "IB",
-   "sug": "IA",
-   "second": "IA",
-   "issue": "The explanation states the femoral triangle is extracompartmental (IB), but the marked answer is C (IA). There is a clear internal contradiction between the marked answer and the provided explanation.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798856197744
-  },
-  {
-   "id": "cai20261120_w01_138",
-   "q": "A high-grade osteosarcoma with a skip lesion in the same bone and no metastasis is AJCC 8th edition stage:",
-   "key": "III",
-   "sug": "IIB",
-   "second": "IIB",
-   "issue": "Marked answer III contradicts the AJCC 8th edition classification for this presentation.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798856302316
-  },
-  {
-   "id": "cai20261120_w15_004",
-   "q": "Principal antagonist of tibialis posterior in adult acquired flatfoot:",
-   "key": "Peroneus brevis",
-   "sug": "Flexor hallucis longus",
-   "second": "Peroneus tertius",
-   "issue": "Marked answer D is incorrect. Peroneus brevis primarily everts and weakly flexes the foot; it is not the principal antagonist.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857154835
-  },
-  {
-   "id": "cai20261120_w15_005",
-   "q": "Spring ligament band whose failure matters most in progressive collapsing foot deformity:",
-   "key": "Superomedial band",
-   "sug": "Inferoplantar band",
-   "second": "Inferoplantar band",
-   "issue": "Marked answer D is incorrect. The superomedial band is not the primary stabilizer against collapse.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857154835
-  },
-  {
-   "id": "cai20261120_w15_009",
-   "q": "Late lateral hindfoot pain below the fibula in progressive collapsing flatfoot is due to:",
-   "key": "Subfibular impingement",
-   "sug": "ATFL tear",
-   "second": "ATFL tear",
-   "issue": "Marked answer C is incorrect. Sural neuroma is not a recognized cause of lateral hindfoot pain in this context.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857154835
-  },
-  {
-   "id": "cai20261120_w15_012",
-   "q": "The radiographic view used to measure coronal hindfoot alignment relative to the tibia is the:",
-   "key": "Saltzman view",
-   "sug": null,
-   "second": "Saltzman view",
-   "issue": "Marked answer C is incorrect. The Saltzman view is not primarily for coronal hindfoot alignment relative to the tibia.",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798857154835
-  },
-  {
-   "id": "cai20261120_w06_021",
-   "q": "Hamada grade of cuff tear arthropathy with humeral head collapse is:",
-   "key": "Grade 5",
-   "sug": "Grade 4B",
-   "second": "Grade 4A",
-   "issue": "Marked answer D is incorrect. Hamada grade 5 is humeral head collapse; Grade 4A involves glenohumeral narrowing.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857795700
-  },
-  {
-   "id": "cai20261120_w06_026",
-   "q": "Acromiohumeral interval under 5 mm on AP radiograph suggests:",
-   "key": "Massive cuff tear",
-   "sug": null,
-   "second": "Massive cuff tear",
-   "issue": "Marked answer B states 'massive cuff tear' but the explanation references 'superior humeral head migration'. The option and explanation describe different entities. The cutoff for massive tear is typically cited as <6-7 mm; <5 mm is a common threshold but the marked answer B is poorly paired with th",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798857795700
-  },
-  {
-   "id": "cai20261120_w06_030",
-   "q": "Humeral head osteonecrosis requiring total shoulder arthroplasty rather than hemiarthroplasty is Cruess stage:",
-   "key": "V",
-   "sug": "III",
-   "second": "III",
-   "issue": "Marked answer C (V) is incorrect. Cruess stage V is the correct answer for humeral head osteonecrosis requiring TSA, but the explanation lists Stage V and then says stages III-IV suit hemiarthroplasty. The marked answer letter C corresponds to Stage V, but the explanation's logic creates ambiguity a",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857795700
-  },
-  {
-   "id": "cai20261120_w06_031",
-   "q": "Young patient with steroid-induced humeral head collapse, normal glenoid, intact cuff. Arthroplasty:",
-   "key": "Hemiarthroplasty",
-   "sug": "Reverse TSA",
-   "second": "Reverse TSA",
-   "issue": "Marked answer C (Hemiarthroplasty) is incorrect. With a normal glenoid and intact cuff in a young patient, reverse TSA is relatively contraindicated due to risk of progressive glenoid arthritis. Anatomic TSA or hemiarthroplasty are preferred. The marked answer choice does not align with the explanat",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857795700
-  },
-  {
-   "id": "cai20261120_w06_032",
-   "q": "Boileau sequela type for surgical-neck nonunion of the proximal humerus:",
-   "key": "Type 3",
-   "sug": "Type 1",
-   "second": "Type 1",
-   "issue": "Marked answer is wrong; explanation itself is incorrect.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798857901398
-  },
-  {
-   "id": "cai20261120_w06_033",
-   "q": "Twenty years after a Putti-Platt repair, a patient has pain, lost external rotation and posterior glenoid wear. Diagnosis:",
-   "key": "Capsulorrhaphy arthropathy",
-   "sug": null,
-   "second": "Capsulorrhaphy arthropathy",
-   "issue": "Marked answer is wrong; explanation is incorrect.",
-   "strong": false,
-   "day": "2027-01-02",
-   "t": 1798857901398
-  },
-  {
-   "id": "cai20261120_w06_049",
-   "q": "Major risk factor for dislocation after reverse shoulder arthroplasty:",
-   "key": "Irreparable subscapularis",
-   "sug": "Inferior baseplate tilt",
-   "second": "Inferior baseplate tilt",
-   "issue": "Ambiguity: Inferior baseplate tilt and subscapularis deficiency are both established risk factors.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798858058909
-  },
-  {
-   "id": "cai20261120_w20_006",
-   "q": "Main blood supply to the dorsal talar head and neck:",
-   "key": "Dorsalis pedis",
-   "sug": "Deltoid branch",
-   "second": "Deltoid branch",
-   "issue": "Confusing vessel names: the explanation references the 'tarsal canal' but the question asks about the dorsal talar head/neck.",
-   "strong": true,
-   "day": "2027-01-02",
-   "t": 1798858058909
-  }
- ],
+ "pendingFlags": [],
  "updated": "2027-01-02T07:00:08.488Z",
  "reviewLog": [
-  {
-   "at": "2026-12-13T13:25:06.702Z",
-   "by": "Claude",
-   "kept": 0,
-   "fixed": 0,
-   "rejected": 0,
-   "written": 43,
-   "flagsFixed": 0,
-   "flagsConfirmed": 0,
-   "flagsDiscarded": 0,
-   "remaining": 0,
-   "remainingFlags": 0
-  },
   {
    "at": "2026-12-13T18:11:36.063Z",
    "by": "Claude",
@@ -6021,6 +5754,19 @@
    "flagsDiscarded": 0,
    "remaining": 0,
    "remainingFlags": 23
+  },
+  {
+   "at": "2027-01-02T08:13:25.412Z",
+   "by": "Claude",
+   "kept": 0,
+   "fixed": 0,
+   "rejected": 0,
+   "written": 8,
+   "flagsFixed": 1,
+   "flagsConfirmed": 0,
+   "flagsDiscarded": 22,
+   "remaining": 0,
+   "remainingFlags": 0
   }
  ]
 }
